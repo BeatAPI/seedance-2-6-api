@@ -1,0 +1,14 @@
+{
+  "name": "seedance-2-6-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Seedance 2.6 partner teaser tracker and Python, Node.js, TypeScript and cURL starters for live Seedance 2.5 and HappyWan. Compare 45s takes and 70 references.",
+  "license": "MIT",
+  "scripts": {
+    "test": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext typescript/client.ts && node --check node/quickstart.mjs && node --check node/poll.mjs && bash -n curl/examples.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.2"
+  }
+}
