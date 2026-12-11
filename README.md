@@ -1,19 +1,24 @@
+<p align="center"><a href="https://beatapi.io/happywan-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api"><img src="https://raw.githubusercontent.com/BeatAPI/awesome-seedance-2-6-prompts/main/assets/readme-hero.webp" alt="Seedance 2.6 by BeatAPI" width="100%" /></a></p>
+
 # Seedance 2.6 API starter kit
 
-**Pre-Release / Partner Teaser Tracker · Pre-Release Watchlist · 11 December 2026.** [Renoise's partner teaser](https://x.com/renoiseai/status/2131021912281338347) describes 45-second takes, 70 reference files and character continuity across styles. ByteDance has yet to confirm a public Seedance 2.6 API ID.
+**[Prompt Gallery (60 Clips)](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) · [API Starter Kit](https://github.com/BeatAPI/seedance-2-6-api) · [MCP Server](https://github.com/BeatAPI/seedance-2-6-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-seedance-2-6) · [ComfyUI Nodes](https://github.com/BeatAPI/seedance-2-6-comfyui) · [Live HF MCP Explorer](https://huggingface.co/spaces/karmen-beatapi/seedance-2-6-mcp?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [BeatAPI HappyWan 45s](https://beatapi.io/happywan-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) & [Seedance 2.5 API](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api)**
 
-Run a control shot from Python, Node.js, TypeScript or cURL. The request goes to the live model you select. Capture its task ID and use the same prompt when preparing a matched comparison.
+## Quick Start · submit a five-second control shot
 
-## Submit a control
-
-Supply `BEATAPI_API_KEY` through your environment, then choose one example. Each submission starts a billable video task.
+With Python 3.10+ and `BEATAPI_API_KEY` set in your shell, run the following to submit one billable Seedance 2.5 video and poll for its result.
 
 ```sh
-export BEATAPI_MODEL=seedance-2.5
-python3 examples/text_to_video.py
-# Alternatively, send the same kind of request to HappyWan:
-BEATAPI_MODEL=happywan node node/quickstart.mjs
+git clone https://github.com/BeatAPI/seedance-2-6-api.git
+cd seedance-2-6-api
+BEATAPI_MODEL=seedance-2.5 python3 examples/text_to_video.py
 ```
+
+For a HappyWan control using Node.js, run `BEATAPI_MODEL=happywan node node/quickstart.mjs`.
+
+## More examples
+
+**Pre-Release / Partner Teaser Tracker · Pre-Release Watchlist · 11 December 2026.** [Renoise's partner teaser](https://x.com/renoiseai/status/2131021912281338347) describes 45-second takes, 70 reference files and character continuity across styles. ByteDance has yet to confirm a public Seedance 2.6 API ID.
 
 - [cURL](curl/examples.sh) prints the create response. Poll the returned ID with `node node/poll.mjs TASK_ID`.
 - [TypeScript client](typescript/client.ts) uses `BeatApiSeedance26Client` with `createTask` and `waitForTask`. Pass URLs in `reference_images`, `reference_videos` and `reference_audios`.
