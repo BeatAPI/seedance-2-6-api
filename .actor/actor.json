@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "seedance-2-6-launch-probe",
+  "title": "Seedance 2.6 & 2.6 Flash Launch Status Probe",
+  "description": "Read-only availability probe and technical specification matrix for Seedance 2.6 Flagship, Seedance 2.6 Flash, Seedance 2.5, Seedance 2.5 Flash, and HappyWan.",
+  "version": "0.1",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json"
+}

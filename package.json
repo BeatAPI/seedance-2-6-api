@@ -1,0 +1,18 @@
+{
+  "name": "seedance-2-6-launch-probe",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Day-1 availability probe and offline technical spec comparison for Seedance 2.6 Flagship and Seedance 2.6 Flash.",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "check": "node --check main.js"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

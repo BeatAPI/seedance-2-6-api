@@ -1,0 +1,13 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Seedance 2.6 API Readiness Probe Output",
+  "description": "Structured Day-1 public availability probe and official specification reference for Seedance 2.6 & Seedance 2.6 Flash.",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Readiness Probe Dataset",
+      "description": "Dataset containing the structured JSON result of the keyless public model availability probe and spec comparison.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

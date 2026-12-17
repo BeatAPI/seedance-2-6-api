@@ -1,0 +1,27 @@
+{
+  "title": "Seedance 2.6 Launch Status Probe Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "probeLiveCatalog": {
+      "title": "Probe live catalog",
+      "type": "boolean",
+      "description": "Run a read-only keyless HTTP GET check against BeatAPI model endpoints to detect whether Seedance 2.6 or Seedance 2.6 Flash has launched.",
+      "default": true
+    },
+    "includeOfflineSpecs": {
+      "title": "Include offline specification matrix",
+      "type": "boolean",
+      "description": "Include the offline comparison of Seedance 2.6 Flagship / 2.6 Flash announced limits against live Seedance 2.5, Seedance 2.5 Flash, and HappyWan baselines.",
+      "default": true
+    },
+    "timeoutMs": {
+      "title": "Request timeout (ms)",
+      "type": "integer",
+      "description": "HTTP timeout in milliseconds for the read-only catalog probe.",
+      "default": 15000,
+      "minimum": 2000,
+      "maximum": 30000
+    }
+  }
+}
