@@ -1,21 +1,19 @@
 name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
+on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: python3 -m py_compile python/__init__.py python/client.py examples/*.py tests/test_client.py
-      - run: python3 -m unittest discover -s tests -v
-      - run: npm ci && npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: python3 -m py_compile python/client.py src/beatapi_seedance_2_6/__init__.py src/beatapi_seedance_2_6/client.py src/beatapi_seedance_2_6/cli.py
+      - run: python3 -m unittest discover -s tests -p "test_*.py" -v

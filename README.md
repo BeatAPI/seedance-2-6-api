@@ -1,4 +1,4 @@
-<p align="center"><a href="https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api"><img src="https://raw.githubusercontent.com/BeatAPI/awesome-seedance-2-6-prompts/main/assets/readme-hero.webp" alt="Seedance 2.6 by BeatAPI" width="100%" /></a></p>
+<p align="center"><a href="https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api"><img src="./assets/readme-hero.webp" alt="Seedance 2.6 by BeatAPI" width="100%" /></a></p>
 
 # Seedance 2.6 & 2.6 Flash API starter kit
 
@@ -18,6 +18,14 @@ With Python 3.10+ and `BEATAPI_API_KEY` set in your shell, run the following to 
 git clone https://github.com/BeatAPI/seedance-2-6-api.git
 cd seedance-2-6-api
 BEATAPI_MODEL=seedance-2.5 python3 examples/text_to_video.py
+```
+
+Or install the zero-dependency Python package (`beatapi-seedance-2-6`) to run a zero-cost `GET /v1/models` Day-1 probe and compare offline specs:
+
+```sh
+pip install -e .
+beatapi-seedance-2-6 probe
+beatapi-seedance-2-6 specs
 ```
 
 For a HappyWan control using Node.js, run `BEATAPI_MODEL=happywan node node/quickstart.mjs`. Once Seedance 2.6 and Seedance 2.6 Flash API model IDs open on BeatAPI, switch via `BEATAPI_MODEL` without changing client code.

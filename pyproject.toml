@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beatapi-seedance-2-6"
+version = "0.1.0"
+description = "Zero-dependency Python SDK & Day-1 probe CLI for Seedance 2.6 & Seedance 2.6 Flash via BeatAPI — GET /v1/models launch probe and live seedance-2.5, seedance-2.5-flash & happywan video baselines."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{name = "BeatAPI", email = "eric@beatapi.io"}]
+keywords = [
+  "seedance-2-6",
+  "seedance-2-6-api",
+  "seedance-2-6-flash",
+  "seedance-2-5",
+  "seedance-2-5-flash",
+  "happywan",
+  "video-generation",
+  "beatapi",
+  "ai-agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://beatapi.io/seedance-2.6-api"
+Documentation = "https://docs.beatapi.io/api-reference/video-api/seedance-2-5"
+Repository = "https://github.com/BeatAPI/seedance-2-6-api"
+Issues = "https://github.com/BeatAPI/seedance-2-6-api/issues"
+
+[project.scripts]
+beatapi-seedance-2-6 = "beatapi_seedance_2_6.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
