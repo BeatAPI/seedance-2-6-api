@@ -1,55 +1,100 @@
 <p align="center"><a href="https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api"><img src="./assets/readme-hero.webp" alt="Seedance 2.6 by BeatAPI" width="100%" /></a></p>
 
-# Seedance 2.6 & 2.6 Flash API starter kit
+# Seedance 2.6 & 2.6 Flash API Starter Kit & Python SDK (`beatapi-seedance-2-6`)
 
-**[Seedance 2.6 API (Launching Soon)](https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [Seedance 2.5 API](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [HappyWan 45s](https://beatapi.io/happywan-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [Prompt Gallery (60 Baselines)](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) · [MCP Server](https://github.com/BeatAPI/seedance-2-6-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-seedance-2-6) · [ComfyUI Nodes](https://github.com/BeatAPI/seedance-2-6-comfyui)**
+**[Seedance 2.6 API (LIVE · 20% Off)](https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [2.6 API Docs](https://docs.beatapi.io/api-reference/video-api/seedance-2-6) · [2.6 Flash Docs](https://docs.beatapi.io/api-reference/video-api/seedance-2-6-flash) · [Live Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [Prompt Gallery](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) · [MCP Server](https://github.com/BeatAPI/seedance-2-6-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-seedance-2-6) · [ComfyUI Nodes](https://github.com/BeatAPI/seedance-2-6-comfyui)**
 
-> **BytePlus ModelArk specs confirmed (Seedance 2.6 Flagship `dreamina-seedance-2-6-261215`: 4–30s, 720p/1080p/native 4K, up to 50 refs, Video Edit & Extend · Seedance 2.6 Flash `dreamina-seedance-2-6-flash-261215`: 4–30s, 720p/1080p, up to 20 refs) · BeatAPI gateway & pricing Coming Soon · Live baselines on Seedance 2.5 & HappyWan.**
+> **LIVE now on BeatAPI:** Call **`seedance-2.6`** (Flagship GA: 4–30s, `720p`/`1080p`/`4K`, up to 50 refs, `auto`/`reference`/`edit`/`extend`) and **`seedance-2.6-flash`** (Early Sale: 4–30s, `720p`/`1080p`, up to 20 refs, `auto`/`reference`/`edit`/`extend`) at **20% off official list price** across every tier with **100% refund on failed tasks**. Also compatible with live `seedance-2.5`, `seedance-2.5-flash`, and `happywan` baselines.
 
-[![Seedance 2.6 API Preview: Official Specs & BeatAPI Migration Guide](https://i.ytimg.com/vi/Thd2qcbYQK4/maxresdefault.jpg)](https://www.youtube.com/watch?v=Thd2qcbYQK4)
+[![Seedance 2.6 API Walkthrough](https://i.ytimg.com/vi/Thd2qcbYQK4/maxresdefault.jpg)](https://www.youtube.com/watch?v=Thd2qcbYQK4)
 
 **Watch & Listen (3:24 Walkthrough):** [YouTube (EN)](https://www.youtube.com/watch?v=Thd2qcbYQK4) / [日本語](https://www.youtube.com/watch?v=rcHOnrPj8CI) / [한국어](https://www.youtube.com/watch?v=SFbOhdvuQsA) / [Русский](https://www.youtube.com/watch?v=OBXK47Q3D80) / [VK Video](https://vkvideo.ru/video-243276986_456239037) · [Listen on Spotify (EP06)](https://open.spotify.com/episode/4YN3aCLXKOWS7ooVe0VbcF) · [Apple Podcasts](https://podcasts.apple.com/us/podcast/ai-agent-gateway-brief/id6845423699) · [Seedance 2.6 Guide (GitBook)](https://wmhub.gitbook.io/beatapi/model-guides/seedance-2-6-api-preview-45s-one-take-guide)
 
-## Quick Start · submit a five-second control shot
+## Quick Start · Python SDK & CLI (`v0.1.2`)
 
-With Python 3.10+ and `BEATAPI_API_KEY` set in your shell, run the following to submit one billable Seedance 2.5 video and poll for its result.
+Install the zero-dependency Python package from PyPI:
 
 ```sh
-git clone https://github.com/BeatAPI/seedance-2-6-api.git
-cd seedance-2-6-api
-BEATAPI_MODEL=seedance-2.5 python3 examples/text_to_video.py
+pip install -U beatapi-seedance-2-6
 ```
 
-Or install the zero-dependency Python package (`beatapi-seedance-2-6`) to run a zero-cost `GET /v1/models` Day-1 probe and compare offline specs:
+Inspect live specs/pricing or probe `GET /v1/models` at zero cost:
 
 ```sh
-pip install -e .
-beatapi-seedance-2-6 probe
 beatapi-seedance-2-6 specs
+beatapi-seedance-2-6 probe
 ```
 
-For a HappyWan control using Node.js, run `BEATAPI_MODEL=happywan node node/quickstart.mjs`. Once Seedance 2.6 and Seedance 2.6 Flash API model IDs open on BeatAPI, switch via `BEATAPI_MODEL` without changing client code.
+Generate a live **Seedance 2.6** or **Seedance 2.6 Flash** video (`POST /v1/videos/tasks` + poll `GET /v1/tasks/{task_id}`):
 
-## More examples
+```sh
+export BEATAPI_API_KEY="sk-..."
 
-- [cURL](curl/examples.sh) prints the create response. Poll the returned ID with `node node/poll.mjs TASK_ID`.
-- [TypeScript client](typescript/client.ts) uses `BeatApiSeedance26Client` with `createTask` and `waitForTask`. Pass URLs in `reference_images`, `reference_videos` and `reference_audios`.
-- [Reference video example](examples/reference_to_video.py) takes `REF_IMAGE_URL`. [First-frame animation](examples/image_to_video.py) takes `FIRST_FRAME_URL`. Use publicly readable HTTPS media.
-- The examples default to five seconds at 720p. For a 45-second continuous camera test today, select `happywan` and set `duration` to 45. Compare it with a common 30-second cut on both live models.
+# Flagship 1080p
+beatapi-seedance-2-6 create "Cinematic rain-soaked Kowloon alley tracking shot, 24fps native rain audio." \
+  --model seedance-2.6 --duration 8 --resolution 1080p --aspect-ratio 16:9 --wait
 
-## Local verification
+# Flash 720p (faster, lower cost)
+beatapi-seedance-2-6 create "1987 retro sci-fi animatronic salesman TV commercial one-take." \
+  --model seedance-2.6-flash --duration 8 --resolution 720p --aspect-ratio 9:16 --wait
+```
 
-Run `npm ci && npm test` and `python3 -m unittest discover -s tests -v`. These checks use local fixtures and need no API key.
+Or use the Python SDK directly:
 
-## HappyWan vs Seedance 2.5 vs Seedance 2.6 (BytePlus ModelArk Specs · 18 Dec 2026)
+```python
+from beatapi_seedance_2_6 import build_video_payload, create_task, wait_for_task
 
-| Model | Status on BeatAPI | Duration & Resolution | Reference inputs & features | Model ID / BytePlus ref |
+payload = build_video_payload(
+    prompt="Golden-hour tracking shot across coastal cliffs with natural surf audio.",
+    model="seedance-2.6",           # or "seedance-2.6-flash"
+    duration=8,                     # 4-30s (omit when task_type="edit")
+    resolution="1080p",             # 720p / 1080p / 4K for 2.6; 720p / 1080p for 2.6-flash
+    aspect_ratio="16:9",            # adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, 9:16
+    generate_audio=True,
+    task_type="auto",               # auto | reference | edit | extend
+)
+task = create_task(payload)
+result = wait_for_task(task["id"])
+print(result)
+```
+
+## API Endpoints & Exact 13 Request Parameters
+
+- **Create Task:** `POST https://api.beatapi.io/v1/videos/tasks` (returns `201 Created`, `data.id`)
+- **Poll Task:** `GET https://api.beatapi.io/v1/tasks/{task_id}`
+- **Upload Local File:** `POST https://api.beatapi.io/v1/files` (returns `data.url`)
+
+Exact 13 supported fields for `seedance-2.6` and `seedance-2.6-flash`:
+`model`, `prompt`, `aspect_ratio`, `duration`, `resolution`, `generate_audio`, `images` (1–2 URLs; mutually exclusive with `reference_*`), `reference_images` (up to 30 / 10), `reference_videos` (up to 10 / 5), `reference_audios` (up to 10 / 5), `seed` (`-1`..`4294967295`), `task_type` (`auto`/`reference`/`edit`/`extend`; omit `duration` for `edit`; omit or `"adaptive"` `aspect_ratio` for `edit`/`extend`), `callback_url` (public HTTPS ≤ 2048 chars).
+
+> Seedance 2.5-only parameters (`output_format`, `draft`, `draft_task_id`, `return_last_frame`) are rejected for `seedance-2.6` and `seedance-2.6-flash` by the SDK validator.
+
+## Live BeatAPI Launch Pricing (20% Off Official List · 100% Failed-Task Refund)
+
+| Model | Spec (8s Reference) | BeatAPI Price (USD) | Approx. Per-Sec | Reference Video Surcharge / Delta |
 | --- | --- | --- | --- | --- |
-| [Seedance 2.5 / 2.5 Flash](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | Live on BeatAPI | 4–30s · 480p / 720p / 1080p / 4K (480p low-cost drafts live here) | 50 refs (30 images + 10 videos + 10 audio) | `seedance-2.5`, `seedance-2.5-flash` |
-| [HappyWan](https://beatapi.io/happywan-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | Live on BeatAPI | 4–45s · up to 1080p (4–45s also live on Kling 4.5 Preview) | 70 refs (50 images + 10 videos + 10 audio) | `happywan` |
-| [Seedance 2.6 (Flagship)](https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | Coming soon on BeatAPI | 4–30s (24 fps native audio) · 720p / 1080p / native 4K (no 480p) | Up to 50 refs (30 img / 10 vid / 10 aud) · Video Edit & Video Extend · BytePlus ref (no video input): ~$0.244/s (720p), ~$0.603/s (1080p), ~$0.972/s (4K) | BeatAPI ID coming soon (`dreamina-seedance-2-6-261215`) |
-| [Seedance 2.6 Flash (Early Sale)](https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | Coming soon on BeatAPI | 4–30s (24 fps native audio) · 720p / 1080p (1080p added, no 480p) | Up to 20 refs (10 img / 5 vid / 5 aud) · BytePlus ref (no video input): ~$0.160/s (720p), ~$0.399/s (1080p) | BeatAPI ID coming soon (`dreamina-seedance-2-6-flash-261215`) |
+| `seedance-2.6` | 8s · `720p` | **$1.570248** | `~$0.196/s` | — |
+| `seedance-2.6` | 8s · `720p_v2v` (with 8s ref video) | **$1.88496** | — | `±$0.117504 / ref video sec` |
+| `seedance-2.6` | 8s · `1080p` | **$3.876984** | `~$0.485/s` | — |
+| `seedance-2.6` | 8s · `1080p_v2v` (with 8s ref video) | **$4.61538** | — | `±$0.287712 / ref video sec` |
+| `seedance-2.6` | 8s · `4K` | **$6.2532** | `~$0.782/s` | — |
+| `seedance-2.6` | 8s · `4K_v2v` (with 8s ref video) | **$7.73388** | — | `±$0.482112 / ref video sec` |
+| `seedance-2.6-flash` | 8s · `720p` | **$1.028304** | `~$0.129/s` | — |
+| `seedance-2.6-flash` | 8s · `720p_v2v` (with 8s ref video) | **$1.2474** | — | `±$0.07776 / ref video sec` |
+| `seedance-2.6-flash` | 8s · `1080p` | **$2.563812** | `~$0.320/s` | — |
+| `seedance-2.6-flash` | 8s · `1080p_v2v` (with 8s ref video) | **$3.1185** | — | `±$0.1944 / ref video sec` |
 
-> **Spec boundary:** Single-take **45s clips and 70 multimodal references** belong to live **HappyWan** (with 4–45s also supported on **Kling 4.5 Preview**); **480p low-cost drafts** stay on live **Seedance 2.5 / 2.5 Flash**. BeatAPI gateway routing and retail pricing for Seedance 2.6 & 2.6 Flash remain **Coming soon**.
+## Model Spec Comparison (All Live on BeatAPI)
 
-Pick an attributed prompt and its Seedance 2.5 baseline clip in the [comparison gallery](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) or browse 300+ live examples at [beatapi.io/seedance-2-5-prompts](https://beatapi.io/seedance-2-5-prompts?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api).
+| Model | BeatAPI Model ID | Duration | Resolutions | Reference Limits | Best For |
+| --- | --- | --- | --- | --- | --- |
+| [Seedance 2.6 (Flagship GA)](https://docs.beatapi.io/api-reference/video-api/seedance-2-6) | `seedance-2.6` | 4–30s | `720p` / `1080p` / `4K` (no `480p`) | 50 (30 img / 10 vid / 10 aud) | Native 4K, complex multi-ref, `edit` & `extend` |
+| [Seedance 2.6 Flash (Early Sale)](https://docs.beatapi.io/api-reference/video-api/seedance-2-6-flash) | `seedance-2.6-flash` | 4–30s | `720p` / `1080p` (no `480p`, no `4K`) | 20 (10 img / 5 vid / 5 aud) | Faster, lower-cost 2.6 with `edit` & `extend` |
+| [Seedance 2.5 / 2.5 Flash](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | `seedance-2.5`, `seedance-2.5-flash` | 4–30s | `480p` / `720p` / `1080p` / `4K` | 50 (30 img / 10 vid / 10 aud) | `480p` drafts & `draft`/`return_last_frame` fields |
+| [HappyWan](https://beatapi.io/happywan-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | `happywan` | **4–45s** | `480p`–`1080p` | **70** (50 img / 10 vid / 10 aud) | 45s single takes & 70-reference workloads |
+
+## Multi-Language Starters & Verification
+
+- [cURL](curl/examples.sh) · [Node.js quickstart](node/quickstart.mjs) · [Node.js poller](node/poll.mjs) · [TypeScript client](typescript/client.ts)
+- [Text-to-video](examples/text_to_video.py) · [Image-to-video](examples/image_to_video.py) · [Reference-to-video](examples/reference_to_video.py)
+- Local verification: `npm ci && npm test` and `python3 -m unittest discover -s tests -v`.

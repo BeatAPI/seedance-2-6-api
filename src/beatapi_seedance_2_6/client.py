@@ -1,6 +1,7 @@
-"""Zero-dependency BeatAPI client for Seedance 2.6 / 2.6 Flash Day-1 probe and live video baselines."""
+"""Zero-dependency BeatAPI client for LIVE Seedance 2.6 & Seedance 2.6 Flash plus live video baselines."""
 from __future__ import annotations
 
+import ipaddress
 import json
 import math
 import os
@@ -13,21 +14,73 @@ import uuid
 from typing import Any
 
 DEFAULT_BASE_URL = "https://api.beatapi.io"
-DEFAULT_MODEL = "seedance-2.5"
+DEFAULT_MODEL = "seedance-2.6"
 VIDEOS_ENDPOINT = "/v1/videos/tasks"
-LIVE_BASELINE_MODELS = ("seedance-2.5", "seedance-2.5-flash", "happywan")
+TASKS_ENDPOINT = "/v1/tasks"
+FILES_ENDPOINT = "/v1/files"
+
+LIVE_SEEDANCE_26_MODELS = ("seedance-2.6", "seedance-2.6-flash")
+LIVE_BASELINE_MODELS = (
+    "seedance-2.6",
+    "seedance-2.6-flash",
+    "seedance-2.5",
+    "seedance-2.5-flash",
+    "happywan",
+)
+LIVE_MODELS = LIVE_BASELINE_MODELS
+
 ALLOWED_RESOLUTIONS: dict[str, tuple[str, ...]] = {
+    "seedance-2.6": ("720p", "1080p", "4K"),
+    "seedance-2.6-flash": ("720p", "1080p"),
     "seedance-2.5": ("480p", "720p", "1080p", "4K"),
     "seedance-2.5-flash": ("480p", "720p", "1080p", "4K"),
     "happywan": ("480p", "720p", "1080p"),
 }
+
+ALLOWED_ASPECT_RATIOS: tuple[str, ...] = (
+    "adaptive",
+    "21:9",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "9:16",
+)
+
+ALLOWED_TASK_TYPES: tuple[str, ...] = ("auto", "reference", "edit", "extend")
+
+SEEDANCE_26_FIELDS: tuple[str, ...] = (
+    "model",
+    "prompt",
+    "aspect_ratio",
+    "duration",
+    "resolution",
+    "generate_audio",
+    "images",
+    "reference_images",
+    "reference_videos",
+    "reference_audios",
+    "seed",
+    "task_type",
+    "callback_url",
+)
+
+SEEDANCE_25_ONLY_FIELDS: frozenset[str] = frozenset(
+    ("output_format", "draft", "draft_task_id", "return_last_frame")
+)
+
 MODEL_LIMITS: dict[str, dict[str, int]] = {
-    "seedance-2.5": {"max_duration": 30, "images": 30, "videos": 10, "audios": 10},
-    "seedance-2.5-flash": {"max_duration": 30, "images": 30, "videos": 10, "audios": 10},
-    "happywan": {"max_duration": 45, "images": 50, "videos": 10, "audios": 10},
+    "seedance-2.6": {"max_duration": 30, "first_last_images": 2, "images": 30, "videos": 10, "audios": 10},
+    "seedance-2.6-flash": {"max_duration": 30, "first_last_images": 2, "images": 10, "videos": 5, "audios": 5},
+    "seedance-2.5": {"max_duration": 30, "first_last_images": 2, "images": 30, "videos": 10, "audios": 10},
+    "seedance-2.5-flash": {"max_duration": 30, "first_last_images": 2, "images": 30, "videos": 10, "audios": 10},
+    "happywan": {"max_duration": 45, "first_last_images": 2, "images": 50, "videos": 10, "audios": 10},
 }
+
 SEEDANCE_26_RE = re.compile(r"(?<![a-z0-9])seedance[-_\s.]?2[.\-]6(?![0-9])", re.IGNORECASE)
 SAFE_TASK_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
+MAX_SEED = 4294967295
+MAX_CALLBACK_URL_LEN = 2048
 
 
 class BeatApiError(RuntimeError):
@@ -45,63 +98,89 @@ _OPENER = urllib.request.build_opener(_NoRedirectHandler)
 
 
 MODEL_SPECS: dict[str, Any] = {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-19",
+    "status": "live",
     "announcement": (
-        "BytePlus ModelArk official specs confirmed for Seedance 2.6 Flagship (4-30s, 720p/1080p/native 4K, "
-        "up to 50 refs, Video Edit & Extend) and Seedance 2.6 Flash (4-30s, 720p/1080p, up to 20 refs). "
-        "BeatAPI gateway model IDs and retail pricing remain Coming soon until GET /v1/models lists them."
+        "Seedance 2.6 Flagship GA (seedance-2.6) and Seedance 2.6 Flash Early Sale (seedance-2.6-flash) "
+        "are LIVE on BeatAPI at 20% off official list price across every tier with 100% refund on failed tasks."
     ),
+    "endpoints": {
+        "create_task": "POST https://api.beatapi.io/v1/videos/tasks",
+        "poll_task": "GET https://api.beatapi.io/v1/tasks/{task_id}",
+        "upload_file": "POST https://api.beatapi.io/v1/files",
+    },
+    "request_fields": list(SEEDANCE_26_FIELDS),
+    "pricing_policy": {
+        "discount": "20% off official list price (80% of list) across every resolution tier",
+        "failed_task_refund": "100% refunded on failed tasks (including moderation refusal)",
+        "native_audio_cost": "Included at no extra cost",
+    },
     "boundaries": {
-        "45s_and_70_refs": "Single-take 45s duration and 70 multimodal references belong to live HappyWan (4-45s is also supported by Kling 4.5 Preview), not Seedance 2.6.",
-        "480p_drafts": "480p low-cost drafts remain on live Seedance 2.5 / Seedance 2.5 Flash; Seedance 2.6 and 2.6 Flash start at 720p.",
+        "45s_and_70_refs": "Single-take 45s duration and 70 multimodal references belong to live HappyWan (happywan), not Seedance 2.6.",
+        "480p_drafts": "480p drafts and draft/draft_task_id/output_format/return_last_frame fields belong to Seedance 2.5 / 2.5 Flash; Seedance 2.6 and 2.6 Flash start at 720p.",
     },
     "docs": {
+        "seedance_2_6_docs": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6",
+        "seedance_2_6_flash_docs": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6-flash",
         "seedance_2_6_page": "https://beatapi.io/seedance-2.6-api",
+        "pricing_page": "https://beatapi.io/pricing",
         "seedance_2_5_reference": "https://docs.beatapi.io/api-reference/video-api/seedance-2-5",
         "happywan_page": "https://beatapi.io/happywan-api",
     },
     "models": {
         "seedance-2.6": {
-            "name": "Seedance 2.6 (Flagship)",
-            "status": "coming_soon_on_beatapi",
-            "byteplus_model_id": "dreamina-seedance-2-6-261215",
-            "api_model_id": None,
-            "pricing": "pending_official_api_release",
-            "duration_seconds": {"min": 4, "max": 30},
+            "name": "Seedance 2.6 (Flagship GA)",
+            "status": "live",
+            "api_model_id": "seedance-2.6",
+            "duration_seconds": {"min": 4, "max": 30, "default": 5},
             "fps": 24,
             "native_audio": True,
             "resolutions": ["720p", "1080p", "4K"],
             "supports_480p": False,
             "max_references": 50,
             "reference_limits": {"images": 30, "videos": 10, "audios": 10},
+            "task_types": ["auto", "reference", "edit", "extend"],
             "features": ["text_to_video", "image_to_video", "reference_to_video", "video_edit", "video_extend"],
-            "byteplus_official_reference_pricing_usd_per_sec": {
-                "720p": 0.244,
-                "1080p": 0.603,
-                "4K": 0.972,
-                "basis": "no video input",
+            "pricing_usd_8s": {
+                "720p": 1.570248,
+                "720p_v2v": 1.88496,
+                "720p_v2v_ref_video_delta_per_sec": 0.117504,
+                "1080p": 3.876984,
+                "1080p_v2v": 4.61538,
+                "1080p_v2v_ref_video_delta_per_sec": 0.287712,
+                "4K": 6.2532,
+                "4K_v2v": 7.73388,
+                "4K_v2v_ref_video_delta_per_sec": 0.482112,
+                "discount": "20% off official list price",
+                "failed_task_refund": "100%",
             },
-            "notes": "Native 4K added and 480p removed; BeatAPI model ID and BeatAPI retail pricing are Coming soon.",
+            "docs_url": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6",
         },
         "seedance-2.6-flash": {
             "name": "Seedance 2.6 Flash (Early Sale)",
-            "status": "coming_soon_on_beatapi",
-            "byteplus_model_id": "dreamina-seedance-2-6-flash-261215",
-            "api_model_id": None,
-            "pricing": "pending_official_api_release",
-            "duration_seconds": {"min": 4, "max": 30},
+            "status": "live",
+            "api_model_id": "seedance-2.6-flash",
+            "duration_seconds": {"min": 4, "max": 30, "default": 5},
             "fps": 24,
             "native_audio": True,
             "resolutions": ["720p", "1080p"],
             "supports_480p": False,
+            "supports_4k": False,
             "max_references": 20,
             "reference_limits": {"images": 10, "videos": 5, "audios": 5},
-            "byteplus_official_reference_pricing_usd_per_sec": {
-                "720p": 0.160,
-                "1080p": 0.399,
-                "basis": "no video input",
+            "task_types": ["auto", "reference", "edit", "extend"],
+            "features": ["text_to_video", "image_to_video", "reference_to_video", "video_edit", "video_extend"],
+            "pricing_usd_8s": {
+                "720p": 1.028304,
+                "720p_v2v": 1.2474,
+                "720p_v2v_ref_video_delta_per_sec": 0.07776,
+                "1080p": 2.563812,
+                "1080p_v2v": 3.1185,
+                "1080p_v2v_ref_video_delta_per_sec": 0.1944,
+                "discount": "20% off official list price",
+                "failed_task_refund": "100%",
             },
-            "notes": "1080p added and 480p removed; BeatAPI model ID and BeatAPI retail pricing are Coming soon.",
+            "docs_url": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6-flash",
         },
         "seedance-2.5": {
             "name": "Seedance 2.5",
@@ -156,27 +235,26 @@ def get_base_url(base_url: str | None = None) -> str:
 
 
 def get_model(model: str | None = None) -> str:
-    resolved = (model if model is not None else os.environ.get("BEATAPI_MODEL") or DEFAULT_MODEL)
+    resolved = model if model is not None else (os.environ.get("BEATAPI_MODEL") or DEFAULT_MODEL)
     if not isinstance(resolved, str):
         raise ValueError("model must be a string.")
     resolved = resolved.strip()
-    if resolved not in LIVE_BASELINE_MODELS:
+    if resolved not in LIVE_MODELS:
         raise ValueError(
-            f"Unsupported live model {resolved!r}. Permitted live models: {', '.join(LIVE_BASELINE_MODELS)}. "
-            "Seedance 2.6 API model IDs remain pending official release."
+            f"Unsupported live model {resolved!r}. Permitted live models: {', '.join(LIVE_MODELS)}."
         )
     return resolved
 
 
 def get_specs() -> dict[str, Any]:
-    """Return offline Seedance 2.6 announcement specs alongside live BeatAPI baseline specs."""
+    """Return LIVE Seedance 2.6 & 2.6 Flash specs, 10-tier pricing, and live video baselines."""
     return json.loads(json.dumps(MODEL_SPECS))
 
 
 def _headers(api_key: str | None = None, idempotency: bool = False) -> dict[str, str]:
     headers: dict[str, str] = {
         "Accept": "application/json",
-        "User-Agent": "beatapi-seedance-2-6/0.1.1",
+        "User-Agent": "beatapi-seedance-2-6/0.1.2",
     }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
@@ -281,7 +359,7 @@ def probe_models(
     api_key: str | None = None,
     timeout: float = 30,
 ) -> dict[str, Any]:
-    """Zero-cost Day-1 availability check via GET https://api.beatapi.io/v1/models (keyless public fallback)."""
+    """Zero-cost live availability check via GET https://api.beatapi.io/v1/models (with public /v1/pricing fallback)."""
     root = get_base_url(base_url)
     endpoint = f"{root}/v1/models"
     # Never auto-read ambient BEATAPI_API_KEY during probe unless caller explicitly passes api_key.
@@ -311,15 +389,13 @@ def probe_models(
         happywan_ids = [m for m in ids if "happywan" in m.lower()]
         s26_ids = [m for m in seedance_ids if SEEDANCE_26_RE.search(m)]
         s26_flash_ids = [m for m in s26_ids if "flash" in m.lower()]
-        recommended = s26_ids[0] if s26_ids else DEFAULT_MODEL
-        # /v1/models does not provide independent pricing evidence.
-        pricing_status = "pending_official_api_release"
+        recommended = "seedance-2.6" if "seedance-2.6" in s26_ids else (s26_ids[0] if s26_ids else "seedance-2.5")
+        pricing_status = "verify_via_v1_pricing"
         note = (
-            "Seedance 2.6 machine model IDs detected on GET /v1/models (verify pricing via /v1/pricing)."
+            "Seedance 2.6 machine model IDs verified on GET /v1/models (verify live tiers via GET /v1/pricing)."
             if s26_ids
             else (
-                "Seedance 2.6 & Seedance 2.6 Flash API model IDs and pricing are still pending. "
-                "Use live seedance-2.5, seedance-2.5-flash, or happywan as your current baseline."
+                "No Seedance 2.6 model IDs returned by this /v1/models response; falling back to seedance-2.5."
             )
         )
         return {
@@ -341,13 +417,14 @@ def probe_models(
     display_names, s26_display, s26_has_price = _extract_pricing_catalog(payload)
     seedance_labels = [n for n in display_names if "seedance" in n.lower()]
     happywan_labels = [n for n in display_names if "happywan" in n.lower()]
-    pricing_status = "live" if (s26_display and s26_has_price) else "pending_official_api_release"
+    pricing_status = "live" if (s26_display and s26_has_price) else "unverified"
     note = (
-        "Public catalog lists a Seedance 2.6 display entry; run an authenticated GET /v1/models check to confirm exact machine model IDs."
-        if s26_display
+        "Public /v1/pricing confirms live Seedance 2.6 pricing entries; pass api_key to confirm machine IDs on GET /v1/models."
+        if (s26_display and s26_has_price)
         else (
-            "Seedance 2.6 & Seedance 2.6 Flash API model IDs and pricing are still pending. "
-            "Use live seedance-2.5, seedance-2.5-flash, or happywan as your current baseline."
+            "Public /v1/pricing lists a Seedance 2.6 display entry without verified numeric tier prices."
+            if s26_display
+            else "No Seedance 2.6 entries found in this /v1/pricing response."
         )
     )
     return {
@@ -358,7 +435,7 @@ def probe_models(
         "seedance_2_6_models": [],
         "seedance_2_6_flash_models": [],
         "catalog_display_matches": s26_display,
-        "recommended_live_model": DEFAULT_MODEL,
+        "recommended_live_model": DEFAULT_MODEL if (s26_display and s26_has_price) else "seedance-2.5",
         "live_seedance_models": seedance_labels,
         "live_happywan_models": happywan_labels,
         "pricing_status": pricing_status,
@@ -366,9 +443,22 @@ def probe_models(
     }
 
 
-def _validate_https_urls(name: str, urls: Any, max_count: int) -> list[str]:
+def _is_public_hostname(hostname: str) -> bool:
+    host = hostname.strip().lower().rstrip(".")
+    if not host or host == "localhost" or host.endswith(".local") or host.endswith(".internal"):
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        return ip.is_global
+    except ValueError:
+        return "." in host
+
+
+def _validate_https_urls(name: str, urls: Any, max_count: int, *, min_count: int = 1) -> list[str]:
     if not isinstance(urls, list):
         raise ValueError(f"{name} must be a list of HTTPS URLs.")
+    if len(urls) < min_count:
+        raise ValueError(f"{name} must contain at least {min_count} HTTPS URL(s).")
     if len(urls) > max_count:
         raise ValueError(f"{name} supports at most {max_count} URLs.")
     cleaned: list[str] = []
@@ -377,28 +467,44 @@ def _validate_https_urls(name: str, urls: Any, max_count: int) -> list[str]:
             raise ValueError(f"{name} entries must be non-empty HTTPS URL strings.")
         u = item.strip()
         parsed = urllib.parse.urlsplit(u)
-        if parsed.scheme != "https" or not parsed.hostname:
-            raise ValueError(f"{name} entries must use valid https:// URLs.")
+        if parsed.scheme != "https" or not parsed.hostname or not _is_public_hostname(parsed.hostname):
+            raise ValueError(f"{name} entries must use valid public https:// URLs.")
         cleaned.append(u)
     return cleaned
 
 
 def validate_video_payload(payload: dict[str, Any]) -> dict[str, Any]:
-    """Validate a billable /v1/videos/tasks payload against live baseline model constraints."""
+    """Validate a billable /v1/videos/tasks payload against live BeatAPI model contracts."""
     if not isinstance(payload, dict):
         raise ValueError("payload must be a dict.")
     model = get_model(payload.get("model"))
+    is_s26 = model in LIVE_SEEDANCE_26_MODELS
     limits = MODEL_LIMITS[model]
+
+    if is_s26:
+        disallowed_25 = sorted(k for k in payload if k in SEEDANCE_25_ONLY_FIELDS and payload[k] is not None)
+        if disallowed_25:
+            raise ValueError(
+                f"{model} does not support Seedance 2.5-only field(s): {', '.join(disallowed_25)}. "
+                "Use seedance-2.5 or seedance-2.5-flash for those parameters."
+            )
+        unknown = sorted(k for k in payload if k not in SEEDANCE_26_FIELDS)
+        if unknown:
+            raise ValueError(
+                f"Unsupported parameter(s) for {model}: {', '.join(unknown)}. "
+                f"Permitted fields: {', '.join(SEEDANCE_26_FIELDS)}."
+            )
 
     prompt = payload.get("prompt")
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt.strip()) > 5000:
         raise ValueError("prompt must be a non-empty string between 1 and 5000 characters.")
 
-    duration = payload.get("duration", 5)
-    if not isinstance(duration, int) or isinstance(duration, bool):
-        raise ValueError("duration must be a whole integer.")
-    if duration < 4 or duration > limits["max_duration"]:
-        raise ValueError(f"{model} supports integer duration between 4 and {limits['max_duration']} seconds.")
+    task_type: str | None = None
+    if "task_type" in payload and payload["task_type"] is not None:
+        tt = payload["task_type"]
+        if not isinstance(tt, str) or tt not in ALLOWED_TASK_TYPES:
+            raise ValueError(f"task_type must be one of: {', '.join(ALLOWED_TASK_TYPES)}.")
+        task_type = tt
 
     resolution = payload.get("resolution", "720p")
     if not isinstance(resolution, str) or resolution not in ALLOWED_RESOLUTIONS[model]:
@@ -413,46 +519,82 @@ def validate_video_payload(payload: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {
         "model": model,
         "prompt": prompt.strip(),
-        "duration": duration,
         "resolution": resolution,
         "generate_audio": generate_audio,
     }
+
+    if task_type == "edit":
+        if "duration" in payload and payload["duration"] is not None:
+            raise ValueError("duration must be omitted when task_type is 'edit'.")
+    else:
+        duration = payload.get("duration", 5)
+        if duration is None:
+            duration = 5
+        if not isinstance(duration, int) or isinstance(duration, bool):
+            raise ValueError("duration must be a whole integer.")
+        if duration < 4 or duration > limits["max_duration"]:
+            raise ValueError(f"{model} supports integer duration between 4 and {limits['max_duration']} seconds.")
+        out["duration"] = duration
+
+    if task_type is not None:
+        out["task_type"] = task_type
 
     if "aspect_ratio" in payload and payload["aspect_ratio"] is not None:
         ar = payload["aspect_ratio"]
         if not isinstance(ar, str) or not ar.strip():
             raise ValueError("aspect_ratio must be a non-empty string.")
-        out["aspect_ratio"] = ar.strip()
+        ar = ar.strip()
+        if is_s26 and ar not in ALLOWED_ASPECT_RATIOS:
+            raise ValueError(
+                f"{model} supports aspect_ratio values: {', '.join(ALLOWED_ASPECT_RATIOS)}."
+            )
+        if task_type in ("edit", "extend") and ar != "adaptive":
+            raise ValueError(
+                f"aspect_ratio must be omitted or 'adaptive' when task_type is '{task_type}'."
+            )
+        out["aspect_ratio"] = ar
 
-    if "images" in payload and payload["images"] is not None:
-        out["images"] = _validate_https_urls("images", payload["images"], limits["images"])
+    has_images = "images" in payload and payload["images"] is not None
+    has_refs = any(
+        k in payload and payload[k] is not None
+        for k in ("reference_images", "reference_videos", "reference_audios")
+    )
+    if has_images and has_refs:
+        raise ValueError("images cannot be combined with reference_images, reference_videos, or reference_audios.")
+
+    if has_images:
+        max_img = limits["first_last_images"] if is_s26 else limits["images"]
+        out["images"] = _validate_https_urls("images", payload["images"], max_img, min_count=1)
     if "reference_images" in payload and payload["reference_images"] is not None:
         out["reference_images"] = _validate_https_urls(
-            "reference_images", payload["reference_images"], limits["images"]
+            "reference_images", payload["reference_images"], limits["images"], min_count=1
         )
     if "reference_videos" in payload and payload["reference_videos"] is not None:
         out["reference_videos"] = _validate_https_urls(
-            "reference_videos", payload["reference_videos"], limits["videos"]
+            "reference_videos", payload["reference_videos"], limits["videos"], min_count=1
         )
     if "reference_audios" in payload and payload["reference_audios"] is not None:
         out["reference_audios"] = _validate_https_urls(
-            "reference_audios", payload["reference_audios"], limits["audios"]
+            "reference_audios", payload["reference_audios"], limits["audios"], min_count=1
         )
 
     if "seed" in payload and payload["seed"] is not None:
         seed = payload["seed"]
-        if not isinstance(seed, int) or isinstance(seed, bool):
-            raise ValueError("seed must be an integer.")
+        if not isinstance(seed, int) or isinstance(seed, bool) or seed < -1 or seed > MAX_SEED:
+            raise ValueError(f"seed must be an integer between -1 and {MAX_SEED}.")
         out["seed"] = seed
 
     if "callback_url" in payload and payload["callback_url"] is not None:
         cb = payload["callback_url"]
         if not isinstance(cb, str) or not cb.strip():
-            raise ValueError("callback_url must be a valid https:// URL.")
-        parsed = urllib.parse.urlsplit(cb.strip())
-        if parsed.scheme != "https" or not parsed.hostname:
-            raise ValueError("callback_url must use a valid https:// URL.")
-        out["callback_url"] = cb.strip()
+            raise ValueError("callback_url must be a valid public https:// URL.")
+        cb_clean = cb.strip()
+        if len(cb_clean) > MAX_CALLBACK_URL_LEN:
+            raise ValueError(f"callback_url must be at most {MAX_CALLBACK_URL_LEN} characters.")
+        parsed = urllib.parse.urlsplit(cb_clean)
+        if parsed.scheme != "https" or not parsed.hostname or not _is_public_hostname(parsed.hostname):
+            raise ValueError("callback_url must use a valid public https:// URL.")
+        out["callback_url"] = cb_clean
 
     return out
 
@@ -461,27 +603,35 @@ def build_video_payload(
     prompt: str,
     *,
     model: str | None = None,
-    duration: int = 5,
+    duration: int | None = None,
     resolution: str = "720p",
-    aspect_ratio: str | None = "16:9",
+    aspect_ratio: str | None = None,
     generate_audio: bool = True,
     images: list[str] | None = None,
     reference_images: list[str] | None = None,
     reference_videos: list[str] | None = None,
     reference_audios: list[str] | None = None,
     seed: int | None = None,
+    task_type: str | None = None,
     callback_url: str | None = None,
 ) -> dict[str, Any]:
-    """Validate and construct a BeatAPI /v1/videos/tasks payload for live baseline models."""
+    """Validate and construct a BeatAPI /v1/videos/tasks payload for live models."""
     raw: dict[str, Any] = {
         "model": get_model(model),
         "prompt": prompt,
-        "duration": duration,
         "resolution": resolution,
         "generate_audio": generate_audio,
     }
+    if task_type is not None:
+        raw["task_type"] = task_type
+    if duration is not None:
+        raw["duration"] = duration
+    elif task_type != "edit":
+        raw["duration"] = 5
     if aspect_ratio is not None:
         raw["aspect_ratio"] = aspect_ratio
+    elif task_type not in ("edit", "extend"):
+        raw["aspect_ratio"] = "adaptive"
     if images is not None:
         raw["images"] = list(images)
     if reference_images is not None:
@@ -551,7 +701,7 @@ def wait_for_task(
         if remaining <= 0:
             raise TimeoutError(f"Task {clean_id} timed out after {timeout}s.")
         req = urllib.request.Request(
-            f"{root}/v1/tasks/{urllib.parse.quote(clean_id, safe='')}",
+            f"{root}{TASKS_ENDPOINT}/{urllib.parse.quote(clean_id, safe='')}",
             headers=_headers(key),
             method="GET",
         )

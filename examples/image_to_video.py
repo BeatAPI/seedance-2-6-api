@@ -1,4 +1,4 @@
-"""Image-to-video example for Seedance 2.6 via BeatAPI (seedance-2.5)."""
+"""Image-to-video example for LIVE Seedance 2.6 & 2.6 Flash via BeatAPI."""
 import json
 import os
 import sys
@@ -15,9 +15,10 @@ if __name__ == "__main__":
         "model": DEFAULT_MODEL,
         "prompt": "Gentle dolly-in camera movement with natural wind and soft golden-hour light shift.",
         "images": [first_frame],
-        "duration": 5,
+        "duration": 8,
         "resolution": "720p",
         "aspect_ratio": "16:9",
+        "generate_audio": True,
     }
     task = create_task(payload)
     print("Submitted:", task["id"])

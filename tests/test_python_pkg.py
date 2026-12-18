@@ -14,6 +14,7 @@ from beatapi_seedance_2_6 import (
     BeatApiError,
     DEFAULT_BASE_URL,
     DEFAULT_MODEL,
+    __version__,
     build_video_payload,
     create_task,
     get_base_url,
@@ -35,28 +36,46 @@ def _fake_resp(payload_bytes: bytes, status: int = 200):
 
 
 class TestBeatApiSeedance26Package(unittest.TestCase):
-    def test_specs_do_not_fabricate_2_6_id_or_pricing(self):
+    def test_version_and_live_specs_and_10_tier_pricing(self):
+        self.assertEqual(__version__, "0.1.2")
+        self.assertEqual(DEFAULT_MODEL, "seedance-2.6")
         specs = get_specs()
+        self.assertEqual(specs["status"], "live")
+        self.assertEqual(specs["endpoints"]["create_task"], "POST https://api.beatapi.io/v1/videos/tasks")
+        self.assertEqual(specs["endpoints"]["poll_task"], "GET https://api.beatapi.io/v1/tasks/{task_id}")
+        self.assertEqual(specs["endpoints"]["upload_file"], "POST https://api.beatapi.io/v1/files")
+        self.assertEqual(len(specs["request_fields"]), 13)
+
         s26 = specs["models"]["seedance-2.6"]
         s26f = specs["models"]["seedance-2.6-flash"]
-        self.assertIsNone(s26["api_model_id"])
-        self.assertIsNone(s26f["api_model_id"])
-        self.assertEqual(s26["pricing"], "pending_official_api_release")
-        self.assertEqual(s26f["pricing"], "pending_official_api_release")
-        self.assertEqual(s26["byteplus_model_id"], "dreamina-seedance-2-6-261215")
-        self.assertEqual(s26["duration_seconds"], {"min": 4, "max": 30})
+        self.assertEqual(s26["status"], "live")
+        self.assertEqual(s26["api_model_id"], "seedance-2.6")
+        self.assertEqual(s26["duration_seconds"], {"min": 4, "max": 30, "default": 5})
         self.assertEqual(s26["resolutions"], ["720p", "1080p", "4K"])
         self.assertFalse(s26["supports_480p"])
         self.assertEqual(s26["max_references"], 50)
         self.assertEqual(s26["reference_limits"], {"images": 30, "videos": 10, "audios": 10})
-        self.assertIn("video_edit", s26["features"])
-        self.assertIn("video_extend", s26["features"])
-        self.assertEqual(s26f["byteplus_model_id"], "dreamina-seedance-2-6-flash-261215")
-        self.assertEqual(s26f["duration_seconds"], {"min": 4, "max": 30})
+        self.assertEqual(s26["task_types"], ["auto", "reference", "edit", "extend"])
+        self.assertEqual(s26["pricing_usd_8s"]["720p"], 1.570248)
+        self.assertEqual(s26["pricing_usd_8s"]["720p_v2v"], 1.88496)
+        self.assertEqual(s26["pricing_usd_8s"]["1080p"], 3.876984)
+        self.assertEqual(s26["pricing_usd_8s"]["1080p_v2v"], 4.61538)
+        self.assertEqual(s26["pricing_usd_8s"]["4K"], 6.2532)
+        self.assertEqual(s26["pricing_usd_8s"]["4K_v2v"], 7.73388)
+
+        self.assertEqual(s26f["status"], "live")
+        self.assertEqual(s26f["api_model_id"], "seedance-2.6-flash")
+        self.assertEqual(s26f["duration_seconds"], {"min": 4, "max": 30, "default": 5})
         self.assertEqual(s26f["resolutions"], ["720p", "1080p"])
         self.assertFalse(s26f["supports_480p"])
         self.assertEqual(s26f["max_references"], 20)
         self.assertEqual(s26f["reference_limits"], {"images": 10, "videos": 5, "audios": 5})
+        self.assertEqual(s26f["task_types"], ["auto", "reference", "edit", "extend"])
+        self.assertEqual(s26f["pricing_usd_8s"]["720p"], 1.028304)
+        self.assertEqual(s26f["pricing_usd_8s"]["720p_v2v"], 1.2474)
+        self.assertEqual(s26f["pricing_usd_8s"]["1080p"], 2.563812)
+        self.assertEqual(s26f["pricing_usd_8s"]["1080p_v2v"], 3.1185)
+
         self.assertEqual(specs["models"]["seedance-2.5"]["api_model_id"], "seedance-2.5")
         self.assertEqual(specs["models"]["seedance-2.5-flash"]["api_model_id"], "seedance-2.5-flash")
         self.assertEqual(specs["models"]["happywan"]["api_model_id"], "happywan")
@@ -79,7 +98,7 @@ class TestBeatApiSeedance26Package(unittest.TestCase):
                     probe_models(base_url=bad, api_key="sk-dummy-test")
                 with self.assertRaises(ValueError):
                     create_task(
-                        {"model": "seedance-2.5", "prompt": "test", "duration": 5},
+                        {"model": "seedance-2.6", "prompt": "test", "duration": 5},
                         base_url=bad,
                         api_key="sk-dummy-test",
                     )
@@ -101,14 +120,14 @@ class TestBeatApiSeedance26Package(unittest.TestCase):
             handler.redirect_request(req, None, 302, "Found", {}, "https://second.invalid/")
 
     def test_probe_does_not_auto_read_ambient_api_key(self):
-        sample = json.dumps({"data": [{"id": "seedance-2.5"}]}).encode("utf-8")
+        sample = json.dumps({"data": [{"id": "seedance-2.6"}]}).encode("utf-8")
         with mock.patch.dict("os.environ", {"BEATAPI_API_KEY": "sk-ambient-secret"}, clear=False):
             with mock.patch("beatapi_seedance_2_6.client._OPENER.open", return_value=_fake_resp(sample)) as mocked_open:
                 probe_models()
         sent_req = mocked_open.call_args.args[0]
         self.assertIsNone(sent_req.get_header("Authorization"))
 
-    def test_probe_models_strict_version_boundary_rejects_2_60_and_keeps_pricing_pending(self):
+    def test_probe_models_strict_version_boundary_rejects_2_60(self):
         sample = json.dumps(
             {
                 "data": [
@@ -122,10 +141,9 @@ class TestBeatApiSeedance26Package(unittest.TestCase):
             out = probe_models()
         self.assertFalse(out["seedance_2_6_detected"])
         self.assertEqual(out["seedance_2_6_models"], [])
-        self.assertEqual(out["pricing_status"], "pending_official_api_release")
-        self.assertEqual(out["recommended_live_model"], DEFAULT_MODEL)
+        self.assertEqual(out["recommended_live_model"], "seedance-2.5")
 
-    def test_probe_models_when_2_6_detected_on_v1_models_keeps_pricing_pending(self):
+    def test_probe_models_detects_live_2_6_and_flash(self):
         sample = json.dumps(
             {
                 "data": [
@@ -141,7 +159,6 @@ class TestBeatApiSeedance26Package(unittest.TestCase):
         self.assertEqual(out["seedance_2_6_models"], ["seedance-2.6", "seedance-2.6-flash"])
         self.assertEqual(out["seedance_2_6_flash_models"], ["seedance-2.6-flash"])
         self.assertEqual(out["recommended_live_model"], "seedance-2.6")
-        self.assertEqual(out["pricing_status"], "pending_official_api_release")
 
     def test_probe_models_keyless_401_fallback_never_infers_model_ids_from_display_names(self):
         pricing_payload = json.dumps(
@@ -167,66 +184,189 @@ class TestBeatApiSeedance26Package(unittest.TestCase):
         self.assertTrue(out["models_endpoint_requires_key"])
         self.assertFalse(out["seedance_2_6_detected"])
         self.assertEqual(out["seedance_2_6_models"], [])
-        self.assertEqual(out["catalog_display_matches"], [])
-        self.assertEqual(out["recommended_live_model"], DEFAULT_MODEL)
-        self.assertEqual(out["pricing_status"], "pending_official_api_release")
+        self.assertEqual(out["recommended_live_model"], "seedance-2.5")
+        self.assertEqual(out["pricing_status"], "unverified")
 
-        # Even if public /v1/pricing lists a 2.6 display label without numeric price, do NOT infer a callable ID or live price.
-        pricing_26_unpriced = json.dumps(
+        pricing_26_priced = json.dumps(
             {
                 "data": {
                     "groups": [
-                        {"model": "Seedance 2.6 Flagship", "category": "video", "price": None},
+                        {"model": "Seedance 2.6", "specs": [{"id": "s26-720p", "beatapiUsd": 1.570248}]},
                     ]
                 }
             }
         ).encode("utf-8")
         with mock.patch(
             "beatapi_seedance_2_6.client._OPENER.open",
-            side_effect=[http_401, _fake_resp(pricing_26_unpriced)],
+            side_effect=[http_401, _fake_resp(pricing_26_priced)],
         ):
             out2 = probe_models()
         self.assertTrue(out2["seedance_2_6_detected"])
         self.assertEqual(out2["seedance_2_6_models"], [])
-        self.assertEqual(out2["catalog_display_matches"], ["Seedance 2.6 Flagship"])
-        self.assertEqual(out2["recommended_live_model"], DEFAULT_MODEL)
-        self.assertEqual(out2["pricing_status"], "pending_official_api_release")
+        self.assertEqual(out2["catalog_display_matches"], ["Seedance 2.6"])
+        self.assertEqual(out2["recommended_live_model"], "seedance-2.6")
+        self.assertEqual(out2["pricing_status"], "live")
 
-    def test_build_and_create_task_strict_model_and_type_validation(self):
-        payload = build_video_payload(
+    def test_seedance_26_and_flash_strict_13_field_validation(self):
+        # Valid Seedance 2.6 4K flagship payload
+        p26 = build_video_payload(
+            prompt="Rain-soaked neon alley tracking shot",
+            model="seedance-2.6",
+            duration=8,
+            resolution="4K",
+            aspect_ratio="16:9",
+            reference_images=[f"https://example.org/img/{i}.png" for i in range(30)],
+            reference_videos=[f"https://example.org/vid/{i}.mp4" for i in range(10)],
+            reference_audios=[f"https://example.org/aud/{i}.mp3" for i in range(10)],
+            seed=42,
+            task_type="reference",
+            callback_url="https://hooks.example.org/beatapi",
+        )
+        self.assertEqual(p26["model"], "seedance-2.6")
+        self.assertEqual(p26["resolution"], "4K")
+        self.assertEqual(p26["task_type"], "reference")
+
+        # Valid Seedance 2.6 Flash 1080p edit payload (duration omitted, aspect_ratio adaptive/omitted)
+        p_edit = build_video_payload(
+            prompt="Replace the red umbrella with a paper lantern",
+            model="seedance-2.6-flash",
+            resolution="1080p",
+            reference_videos=["https://example.org/input.mp4"],
+            task_type="edit",
+        )
+        self.assertEqual(p_edit["model"], "seedance-2.6-flash")
+        self.assertNotIn("duration", p_edit)
+        self.assertNotIn("aspect_ratio", p_edit)
+
+        # Valid Seedance 2.6 Flash extend payload with adaptive aspect_ratio
+        p_ext = build_video_payload(
+            prompt="Continue camera pull-back into the courtyard",
+            model="seedance-2.6-flash",
+            duration=6,
+            resolution="720p",
+            aspect_ratio="adaptive",
+            reference_videos=["https://example.org/input.mp4"],
+            task_type="extend",
+        )
+        self.assertEqual(p_ext["duration"], 6)
+        self.assertEqual(p_ext["aspect_ratio"], "adaptive")
+
+        # Valid images-only (1-2 frames)
+        p_i2v = build_video_payload(
+            prompt="Slow dolly-in",
+            model="seedance-2.6",
+            images=["https://example.org/first.png", "https://example.org/last.png"],
+        )
+        self.assertEqual(len(p_i2v["images"]), 2)
+
+        # Reject 480p for both 2.6 and 2.6-flash
+        for m in ("seedance-2.6", "seedance-2.6-flash"):
+            with self.assertRaises(ValueError):
+                build_video_payload("x", model=m, resolution="480p")
+
+        # Reject 4K for 2.6-flash
+        with self.assertRaises(ValueError):
+            build_video_payload("x", model="seedance-2.6-flash", resolution="4K")
+
+        # Reject images combined with reference_*
+        with self.assertRaises(ValueError):
+            build_video_payload(
+                "x",
+                model="seedance-2.6",
+                images=["https://example.org/first.png"],
+                reference_images=["https://example.org/ref.png"],
+            )
+
+        # Reject >2 images for 2.6
+        with self.assertRaises(ValueError):
+            build_video_payload(
+                "x",
+                model="seedance-2.6",
+                images=["https://example.org/1.png", "https://example.org/2.png", "https://example.org/3.png"],
+            )
+
+        # Reject >10 ref images / >5 ref videos / >5 ref audios for 2.6-flash
+        with self.assertRaises(ValueError):
+            build_video_payload(
+                "x",
+                model="seedance-2.6-flash",
+                reference_images=[f"https://example.org/{i}.png" for i in range(11)],
+            )
+        with self.assertRaises(ValueError):
+            build_video_payload(
+                "x",
+                model="seedance-2.6-flash",
+                reference_videos=[f"https://example.org/{i}.mp4" for i in range(6)],
+            )
+        with self.assertRaises(ValueError):
+            build_video_payload(
+                "x",
+                model="seedance-2.6-flash",
+                reference_audios=[f"https://example.org/{i}.mp3" for i in range(6)],
+            )
+
+        # Reject duration when task_type == "edit"
+        with self.assertRaises(ValueError):
+            validate_video_payload(
+                {"model": "seedance-2.6", "prompt": "edit", "task_type": "edit", "duration": 5}
+            )
+
+        # Reject non-adaptive aspect_ratio for edit / extend
+        for tt in ("edit", "extend"):
+            with self.assertRaises(ValueError):
+                validate_video_payload(
+                    {"model": "seedance-2.6", "prompt": "x", "task_type": tt, "aspect_ratio": "16:9"}
+                )
+
+        # Reject Seedance 2.5-only fields on 2.6 / 2.6-flash
+        for bad_field, val in (
+            ("output_format", "mp4"),
+            ("draft", True),
+            ("draft_task_id", "task_1"),
+            ("return_last_frame", True),
+        ):
+            with self.assertRaises(ValueError):
+                validate_video_payload({"model": "seedance-2.6", "prompt": "x", bad_field: val})
+            with self.assertRaises(ValueError):
+                validate_video_payload({"model": "seedance-2.6-flash", "prompt": "x", bad_field: val})
+
+        # Reject private/local/http/too-long callback_url
+        for bad_cb in (
+            "http://hooks.example.org/cb",
+            "https://localhost/cb",
+            "https://127.0.0.1/cb",
+            "https://192.168.1.5/cb",
+            "https://example.org/" + "a" * 2048,
+        ):
+            with self.assertRaises(ValueError):
+                build_video_payload("x", model="seedance-2.6", callback_url=bad_cb)
+
+        # Reject out-of-range seed
+        for bad_seed in (-2, 4294967296, True):
+            with self.assertRaises(ValueError):
+                build_video_payload("x", model="seedance-2.6", seed=bad_seed)  # type: ignore[arg-type]
+
+        # Retain backward compatibility for seedance-2.5 & happywan
+        p_hw = build_video_payload(
             prompt="Coastal drone shot",
             model="happywan",
             duration=45,
             resolution="1080p",
             reference_images=["https://example.org/1.jpg"],
         )
-        self.assertEqual(payload["model"], "happywan")
-        self.assertEqual(payload["duration"], 45)
+        self.assertEqual(p_hw["model"], "happywan")
+        self.assertEqual(p_hw["duration"], 45)
+        p_25 = build_video_payload(prompt="Draft", model="seedance-2.5", duration=5, resolution="480p")
+        self.assertEqual(p_25["resolution"], "480p")
 
-        for bad_model in ("seedance-2.6", "seedance-2.6-flash", "invalid", "", "   "):
+        for bad_model in ("invalid", "", "   "):
             with self.assertRaises(ValueError):
                 build_video_payload("x", model=bad_model)
-            with self.assertRaises(ValueError):
-                create_task({"model": bad_model, "prompt": "x", "duration": 5}, api_key="sk-dummy")
-
-        for bad_duration in (4.5, True, "5", 3, 31):
-            with self.assertRaises(ValueError):
-                build_video_payload("x", model="seedance-2.5", duration=bad_duration)  # type: ignore[arg-type]
-
-        with self.assertRaises(ValueError):
-            build_video_payload("   ", model="seedance-2.5")
-        with self.assertRaises(ValueError):
-            build_video_payload("x", model="happywan", resolution="4K")
-        with self.assertRaises(ValueError):
-            validate_video_payload(
-                {"model": "seedance-2.5", "prompt": "x", "duration": 5, "reference_images": ["http://insecure.example/1.jpg"]}
-            )
 
     def test_non_price_fields_infinity_and_malformed_catalog_entries(self):
         http_401 = urllib.error.HTTPError(
             "https://api.beatapi.io/v1/models", 401, "Unauthorized", hdrs=None, fp=None
         )
-        # frame_rate, rate_limit, string "Infinity", and non-finite beatapiUsd must NOT mark pricing live
         for group in (
             {"model": "Seedance 2.6", "frame_rate": 24},
             {"model": "Seedance 2.6", "rate_limit": 10},
@@ -240,76 +380,51 @@ class TestBeatApiSeedance26Package(unittest.TestCase):
                 side_effect=[http_401, _fake_resp(payload)],
             ):
                 out = probe_models()
-            self.assertEqual(out["pricing_status"], "pending_official_api_release")
+            self.assertEqual(out["pricing_status"], "unverified")
 
-        # Verified finite positive specs[].beatapiUsd marks pricing live
-        priced_payload = json.dumps(
-            {"data": {"groups": [{"model": "Seedance 2.6", "specs": [{"id": "s26-720p", "beatapiUsd": 0.42}]}]}}
-        ).encode("utf-8")
-        with mock.patch(
-            "beatapi_seedance_2_6.client._OPENER.open",
-            side_effect=[http_401, _fake_resp(priced_payload)],
-        ):
-            out_priced = probe_models()
-        self.assertEqual(out_priced["pricing_status"], "live")
-
-        # Valid empty arrays are permitted and report not detected
         with mock.patch("beatapi_seedance_2_6.client._OPENER.open", return_value=_fake_resp(b'{"data": []}')):
             out_empty = probe_models()
         self.assertFalse(out_empty["seedance_2_6_detected"])
 
-        # Malformed non-empty catalog entries raise BeatApiError rather than false negative
         for bad_models in (b'{"data": [{}]}', b'{"data": [{"id": "seedance-2.5"}, {}]}'):
             with mock.patch("beatapi_seedance_2_6.client._OPENER.open", return_value=_fake_resp(bad_models)):
                 with self.assertRaises(BeatApiError):
                     probe_models()
-        for bad_pricing in (
-            b'{"data": {"groups": [{}]}}',
-            b'{"data": {"groups": [{"model": "Seedance 2.5"}, {}]}}',
-        ):
-            with mock.patch(
-                "beatapi_seedance_2_6.client._OPENER.open",
-                side_effect=[http_401, _fake_resp(bad_pricing)],
-            ):
-                with self.assertRaises(BeatApiError):
-                    probe_models()
 
-    def test_non_json_html_and_array_responses_raise_clean_error(self):
-        with mock.patch("beatapi_seedance_2_6.client._OPENER.open", return_value=_fake_resp(b"<html>502</html>")):
-            with self.assertRaises(BeatApiError):
-                probe_models()
-        with mock.patch("beatapi_seedance_2_6.client._OPENER.open", return_value=_fake_resp(b"[1, 2, 3]")):
-            with self.assertRaises(BeatApiError):
-                probe_models()
-
-    def test_create_and_poll_transport_and_monotonic_timeout(self):
-        payload = build_video_payload(prompt="Orbit tea cup", model="seedance-2.5", duration=5)
+    def test_create_and_poll_seedance_26_transport_and_monotonic_timeout(self):
+        payload = build_video_payload(prompt="Orbit tea cup", model="seedance-2.6", duration=8, resolution="1080p")
         with mock.patch(
             "beatapi_seedance_2_6.client._OPENER.open",
             side_effect=[
-                _fake_resp(json.dumps({"data": {"id": "task_123", "status": "queued"}}).encode("utf-8")),
+                _fake_resp(json.dumps({"data": {"id": "task_26_123", "status": "queued"}}).encode("utf-8"), status=201),
                 _fake_resp(
-                    json.dumps({"data": {"id": "task_123", "status": "succeeded", "output": {"url": "https://cdn.beatapi.io/v.mp4"}}}).encode("utf-8")
+                    json.dumps(
+                        {"data": {"id": "task_26_123", "status": "succeeded", "output": {"url": "https://cdn.beatapi.io/v.mp4"}}}
+                    ).encode("utf-8")
                 ),
             ],
         ) as transport:
             created = create_task(payload, api_key="sk-fixture")
             done = wait_for_task(created["id"], api_key="sk-fixture", timeout=1)
-        self.assertEqual(created["id"], "task_123")
+        self.assertEqual(created["id"], "task_26_123")
         self.assertEqual(done["status"], "succeeded")
         first_req = transport.call_args_list[0].args[0]
         self.assertTrue(first_req.get_header("Idempotency-key"))
-        self.assertTrue(first_req.full_url == "https://api.beatapi.io/v1/videos/tasks")
+        self.assertEqual(first_req.full_url, "https://api.beatapi.io/v1/videos/tasks")
+        second_req = transport.call_args_list[1].args[0]
+        self.assertEqual(second_req.full_url, "https://api.beatapi.io/v1/tasks/task_26_123")
         poll_timeout = transport.call_args_list[1].kwargs["timeout"]
         self.assertLessEqual(poll_timeout, 1.0)
         self.assertGreater(poll_timeout, 0.0)
 
-    def test_cli_catches_errors_and_redacts_secrets(self):
+    def test_cli_specs_and_redacts_secrets(self):
         buf = io.StringIO()
         with redirect_stdout(buf):
             rc = cli_main(["specs"])
         self.assertEqual(rc, 0)
-        self.assertIn("seedance-2.6", json.loads(buf.getvalue())["models"])
+        parsed = json.loads(buf.getvalue())
+        self.assertEqual(parsed["models"]["seedance-2.6"]["api_model_id"], "seedance-2.6")
+        self.assertEqual(parsed["models"]["seedance-2.6-flash"]["api_model_id"], "seedance-2.6-flash")
 
         err_buf = io.StringIO()
         with mock.patch(

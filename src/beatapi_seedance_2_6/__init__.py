@@ -1,10 +1,18 @@
-"""Zero-dependency BeatAPI client and CLI for Seedance 2.6 / 2.6 Flash Day-1 probing and live video baselines."""
+"""Zero-dependency BeatAPI client and CLI for LIVE Seedance 2.6 & Seedance 2.6 Flash plus video baselines."""
 from .client import (
+    ALLOWED_ASPECT_RATIOS,
+    ALLOWED_RESOLUTIONS,
+    ALLOWED_TASK_TYPES,
     BeatApiError,
     DEFAULT_BASE_URL,
     DEFAULT_MODEL,
+    FILES_ENDPOINT,
     LIVE_BASELINE_MODELS,
+    LIVE_MODELS,
+    LIVE_SEEDANCE_26_MODELS,
     MODEL_SPECS,
+    SEEDANCE_26_FIELDS,
+    TASKS_ENDPOINT,
     VIDEOS_ENDPOINT,
     build_video_payload,
     create_task,
@@ -17,11 +25,19 @@ from .client import (
 )
 
 __all__ = [
+    "ALLOWED_ASPECT_RATIOS",
+    "ALLOWED_RESOLUTIONS",
+    "ALLOWED_TASK_TYPES",
     "BeatApiError",
     "DEFAULT_BASE_URL",
     "DEFAULT_MODEL",
+    "FILES_ENDPOINT",
     "LIVE_BASELINE_MODELS",
+    "LIVE_MODELS",
+    "LIVE_SEEDANCE_26_MODELS",
     "MODEL_SPECS",
+    "SEEDANCE_26_FIELDS",
+    "TASKS_ENDPOINT",
     "VIDEOS_ENDPOINT",
     "build_video_payload",
     "create_task",
@@ -32,4 +48,4 @@ __all__ = [
     "validate_video_payload",
     "wait_for_task",
 ]
-__version__ = "0.1.1"
+__version__ = "0.1.2"

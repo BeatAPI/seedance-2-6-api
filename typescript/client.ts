@@ -1,20 +1,33 @@
 /**
- * Zero-dependency strictly typed TypeScript client for Seedance 2.6 via BeatAPI (seedance-2.5).
+ * Zero-dependency strictly typed TypeScript client for LIVE Seedance 2.6 & Seedance 2.6 Flash via BeatAPI.
  * Works in Node.js 20+, Deno, Bun, Next.js Route Handlers, and Cloudflare Workers.
  */
 
+export type Seedance26Model =
+  | 'seedance-2.6'
+  | 'seedance-2.6-flash'
+  | 'seedance-2.5'
+  | 'seedance-2.5-flash'
+  | 'happywan';
+
 export interface CreateSeedance26Request {
-  model?: string;
+  model?: Seedance26Model | string;
   prompt: string;
-  /** 480p is for live seedance-2.5 / happywan baselines; Seedance 2.6 starts at 720p (720p/1080p/4K). */
-  resolution?: "480p" | "720p" | "1080p" | "4K";
-  aspect_ratio?: "adaptive" | "21:9" | "16:9" | "4:3" | "1:1" | "3:4" | "9:16";
+  /** Seedance 2.6 supports 720p/1080p/4K; 2.6 Flash supports 720p/1080p; 480p is for 2.5/happywan baselines. */
+  resolution?: '480p' | '720p' | '1080p' | '4K';
+  /** Omit or pass "adaptive" when task_type is "edit" or "extend". */
+  aspect_ratio?: 'adaptive' | '21:9' | '16:9' | '4:3' | '1:1' | '3:4' | '9:16';
+  /** Integer 4-30 (omit when task_type is "edit"; 4-45 for happywan). */
   duration?: number;
+  /** 1-2 public HTTPS URLs (first frame or first+last frames). Cannot combine with reference_* fields. */
   images?: string[];
+  /** Up to 30 for seedance-2.6, 10 for seedance-2.6-flash. */
   reference_images?: string[];
+  /** Up to 10 for seedance-2.6, 5 for seedance-2.6-flash. */
   reference_videos?: string[];
+  /** Up to 10 for seedance-2.6, 5 for seedance-2.6-flash. */
   reference_audios?: string[];
-  task_type?: 'reference' | 'edit' | 'extend';
+  task_type?: 'auto' | 'reference' | 'edit' | 'extend';
   generate_audio?: boolean;
   seed?: number;
   callback_url?: string;
@@ -45,7 +58,7 @@ export class BeatApiSeedance26Client {
   constructor(options: { apiKey?: string; baseUrl?: string; defaultModel?: string } = {}) {
     this.apiKey = (options.apiKey ?? process.env.BEATAPI_API_KEY ?? '').trim();
     this.baseUrl = (options.baseUrl ?? process.env.BEATAPI_BASE_URL ?? 'https://api.beatapi.io').replace(/\/+$/, '');
-    this.defaultModel = (options.defaultModel ?? process.env.BEATAPI_MODEL ?? "seedance-2.5").trim();
+    this.defaultModel = (options.defaultModel ?? process.env.BEATAPI_MODEL ?? 'seedance-2.6').trim();
     if (!this.apiKey) {
       throw new BeatApiError('Set BEATAPI_API_KEY from https://beatapi.io/dashboard/apikeys', 401, 'missing_api_key');
     }

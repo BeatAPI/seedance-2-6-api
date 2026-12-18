@@ -1,4 +1,4 @@
-"""Zero-dependency Python client for Seedance 2.6 via BeatAPI (seedance-2.5)."""
+"""Zero-dependency Python starter client for LIVE Seedance 2.6 & 2.6 Flash via BeatAPI."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ import uuid
 from typing import Any, Dict
 
 BASE_URL = os.environ.get("BEATAPI_BASE_URL", "https://api.beatapi.io").rstrip("/")
-DEFAULT_MODEL = os.environ.get("BEATAPI_MODEL", "seedance-2.5")
+DEFAULT_MODEL = os.environ.get("BEATAPI_MODEL", "seedance-2.6")
 ENDPOINT = "/v1/videos/tasks"
 
 
@@ -18,7 +18,7 @@ def _headers(api_key: str, idempotency: bool = False) -> Dict[str, str]:
     h = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
-        "User-Agent": "beatapi-python-starter/1.0.0",
+        "User-Agent": "beatapi-seedance-2-6/0.1.2",
     }
     if idempotency:
         h["Idempotency-Key"] = str(uuid.uuid4())
@@ -60,6 +60,8 @@ if __name__ == "__main__":
         "duration": 5,
         "resolution": "720p",
         "aspect_ratio": "16:9",
+        "generate_audio": True,
+        "task_type": "auto",
     }
     created = create_task(sample)
     print("Submitted task:", created["id"])

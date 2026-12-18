@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 
 const BASE_URL = (process.env.BEATAPI_BASE_URL || 'https://api.beatapi.io').replace(/\/+$/, '');
-const MODEL = process.env.BEATAPI_MODEL || "seedance-2.5";
+const MODEL = process.env.BEATAPI_MODEL || 'seedance-2.6';
 const API_KEY = process.env.BEATAPI_API_KEY;
 
 if (!API_KEY) {
@@ -11,10 +11,12 @@ if (!API_KEY) {
 
 const payload = {
   model: MODEL,
-  prompt: "Tracking shot of a peregrine falcon gliding over sunlit terracotta rooftops at golden hour, realistic wind foley.",
+  prompt: 'Tracking shot of a peregrine falcon gliding over sunlit terracotta rooftops at golden hour, realistic wind foley.',
   duration: 5,
-  resolution: "720p",
-  aspect_ratio: "16:9",
+  resolution: '720p',
+  aspect_ratio: '16:9',
+  generate_audio: true,
+  task_type: 'auto',
 };
 
 const createRes = await fetch(`${BASE_URL}/v1/videos/tasks`, {
@@ -34,12 +36,12 @@ console.log('Created task:', taskId);
 
 const deadline = Date.now() + 600_000;
 while (true) {
-  if (Date.now() > deadline) throw new Error("Polling timed out: " + taskId);
+  if (Date.now() > deadline) throw new Error('Polling timed out: ' + taskId);
   const pollRes = await fetch(`${BASE_URL}/v1/tasks/${taskId}`, {
     headers: { Authorization: `Bearer ${API_KEY}` },
   });
   const polled = await pollRes.json();
-  if (!pollRes.ok || !polled.data) throw new Error("Poll failed: HTTP " + pollRes.status);
+  if (!pollRes.ok || !polled.data) throw new Error('Poll failed: HTTP ' + pollRes.status);
   const task = polled.data;
   console.log('Status:', task.status);
   if (['succeeded', 'failed', 'canceled'].includes(task.status)) {

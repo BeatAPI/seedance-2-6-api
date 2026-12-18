@@ -1,4 +1,4 @@
-"""Multi-modal reference-to-video example for Seedance 2.6 via BeatAPI (seedance-2.5)."""
+"""Multi-modal reference-to-video example for LIVE Seedance 2.6 & 2.6 Flash via BeatAPI."""
 import json
 import os
 import sys
@@ -16,9 +16,11 @@ if __name__ == "__main__":
         "model": DEFAULT_MODEL,
         "prompt": f"Keep subject appearance from {subject} consistent as they walk through a sunlit market.",
         "reference_images": [ref_image],
-        "duration": 5,
+        "duration": 8,
         "resolution": "720p",
         "aspect_ratio": "16:9",
+        "generate_audio": True,
+        "task_type": "reference",
     }
     task = create_task(payload)
     print("Submitted:", task["id"])
