@@ -1,8 +1,8 @@
 {
   "name": "seedance-2-6-api",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "Seedance 2.6 & 2.6 Flash API starter kit (announced Dec 16, 2026 at Volcano Engine FORCE; API launching soon) with Python, Node.js, TypeScript & cURL starters for live Seedance 2.5 and HappyWan.",
+  "description": "Seedance 2.6 (4-30s, 720p/1080p/native 4K, 50 refs, Video Edit & Extend) & 2.6 Flash API starter kit (BeatAPI gateway coming soon) with Python, Node.js, TypeScript & cURL starters for live Seedance 2.5 and HappyWan.",
   "license": "MIT",
   "scripts": {
     "test": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext typescript/client.ts && node --check node/quickstart.mjs && node --check node/poll.mjs && bash -n curl/examples.sh"

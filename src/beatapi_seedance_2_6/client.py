@@ -45,8 +45,16 @@ _OPENER = urllib.request.build_opener(_NoRedirectHandler)
 
 
 MODEL_SPECS: dict[str, Any] = {
-    "as_of": "2026-12-17",
-    "announcement": "Seedance 2.6 Flagship and Seedance 2.6 Flash were officially announced on 2026-12-16 at Volcano Engine FORCE. Official API model IDs and pricing remain pending until GET /v1/models lists them.",
+    "as_of": "2026-12-18",
+    "announcement": (
+        "BytePlus ModelArk official specs confirmed for Seedance 2.6 Flagship (4-30s, 720p/1080p/native 4K, "
+        "up to 50 refs, Video Edit & Extend) and Seedance 2.6 Flash (4-30s, 720p/1080p, up to 20 refs). "
+        "BeatAPI gateway model IDs and retail pricing remain Coming soon until GET /v1/models lists them."
+    ),
+    "boundaries": {
+        "45s_and_70_refs": "Single-take 45s duration and 70 multimodal references belong to live HappyWan (4-45s is also supported by Kling 4.5 Preview), not Seedance 2.6.",
+        "480p_drafts": "480p low-cost drafts remain on live Seedance 2.5 / Seedance 2.5 Flash; Seedance 2.6 and 2.6 Flash start at 720p.",
+    },
     "docs": {
         "seedance_2_6_page": "https://beatapi.io/seedance-2.6-api",
         "seedance_2_5_reference": "https://docs.beatapi.io/api-reference/video-api/seedance-2-5",
@@ -54,26 +62,53 @@ MODEL_SPECS: dict[str, Any] = {
     },
     "models": {
         "seedance-2.6": {
-            "name": "Seedance 2.6 Flagship",
-            "status": "announced_api_pending",
+            "name": "Seedance 2.6 (Flagship)",
+            "status": "coming_soon_on_beatapi",
+            "byteplus_model_id": "dreamina-seedance-2-6-261215",
             "api_model_id": None,
             "pricing": "pending_official_api_release",
-            "announced_max_duration_seconds": 45,
-            "announced_max_references": 70,
-            "notes": "Exact API model ID, reference modality split, and pricing will be published once live.",
+            "duration_seconds": {"min": 4, "max": 30},
+            "fps": 24,
+            "native_audio": True,
+            "resolutions": ["720p", "1080p", "4K"],
+            "supports_480p": False,
+            "max_references": 50,
+            "reference_limits": {"images": 30, "videos": 10, "audios": 10},
+            "features": ["text_to_video", "image_to_video", "reference_to_video", "video_edit", "video_extend"],
+            "byteplus_official_reference_pricing_usd_per_sec": {
+                "720p": 0.244,
+                "1080p": 0.603,
+                "4K": 0.972,
+                "basis": "no video input",
+            },
+            "notes": "Native 4K added and 480p removed; BeatAPI model ID and BeatAPI retail pricing are Coming soon.",
         },
         "seedance-2.6-flash": {
-            "name": "Seedance 2.6 Flash",
-            "status": "announced_api_pending",
+            "name": "Seedance 2.6 Flash (Early Sale)",
+            "status": "coming_soon_on_beatapi",
+            "byteplus_model_id": "dreamina-seedance-2-6-flash-261215",
             "api_model_id": None,
             "pricing": "pending_official_api_release",
-            "notes": "Faster sibling announced alongside Seedance 2.6 Flagship at Volcano Engine FORCE (2026-12-16); API model ID and pricing pending.",
+            "duration_seconds": {"min": 4, "max": 30},
+            "fps": 24,
+            "native_audio": True,
+            "resolutions": ["720p", "1080p"],
+            "supports_480p": False,
+            "max_references": 20,
+            "reference_limits": {"images": 10, "videos": 5, "audios": 5},
+            "byteplus_official_reference_pricing_usd_per_sec": {
+                "720p": 0.160,
+                "1080p": 0.399,
+                "basis": "no video input",
+            },
+            "notes": "1080p added and 480p removed; BeatAPI model ID and BeatAPI retail pricing are Coming soon.",
         },
         "seedance-2.5": {
             "name": "Seedance 2.5",
             "status": "live",
             "api_model_id": "seedance-2.5",
             "max_duration_seconds": 30,
+            "resolutions": ["480p", "720p", "1080p", "4K"],
             "reference_limits": {"images": 30, "videos": 10, "audios": 10},
         },
         "seedance-2.5-flash": {
@@ -81,6 +116,7 @@ MODEL_SPECS: dict[str, Any] = {
             "status": "live",
             "api_model_id": "seedance-2.5-flash",
             "max_duration_seconds": 30,
+            "resolutions": ["480p", "720p", "1080p", "4K"],
             "reference_limits": {"images": 30, "videos": 10, "audios": 10},
         },
         "happywan": {
@@ -89,6 +125,7 @@ MODEL_SPECS: dict[str, Any] = {
             "api_model_id": "happywan",
             "max_duration_seconds": 45,
             "max_resolution": "1080p",
+            "max_references": 70,
             "reference_limits": {"images": 50, "videos": 10, "audios": 10},
         },
     },
@@ -139,7 +176,7 @@ def get_specs() -> dict[str, Any]:
 def _headers(api_key: str | None = None, idempotency: bool = False) -> dict[str, str]:
     headers: dict[str, str] = {
         "Accept": "application/json",
-        "User-Agent": "beatapi-seedance-2-6/0.1.0",
+        "User-Agent": "beatapi-seedance-2-6/0.1.1",
     }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"

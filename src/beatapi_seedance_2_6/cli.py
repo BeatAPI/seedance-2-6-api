@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         "probe",
         help="Zero-cost GET https://api.beatapi.io/v1/models check for Seedance 2.6 / 2.6 Flash availability.",
     )
-    sub.add_parser("specs", help="Print offline Seedance 2.6 announcement vs live baseline specs.")
+    sub.add_parser("specs", help="Print offline BytePlus ModelArk Seedance 2.6 specs vs live BeatAPI baselines.")
 
     create_p = sub.add_parser("create", help="Submit a billable video task on a live baseline model.")
     create_p.add_argument("prompt", help="Video generation prompt (1-5000 chars).")

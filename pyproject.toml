@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "beatapi-seedance-2-6"
-version = "0.1.0"
-description = "Zero-dependency Python SDK & Day-1 probe CLI for Seedance 2.6 & Seedance 2.6 Flash via BeatAPI — GET /v1/models launch probe and live seedance-2.5, seedance-2.5-flash & happywan video baselines."
+version = "0.1.1"
+description = "Zero-dependency Python SDK & Day-1 probe CLI for Seedance 2.6 (4-30s, 720p/1080p/4K, 50 refs) & Seedance 2.6 Flash via BeatAPI — GET /v1/models probe and live seedance-2.5 & happywan baselines."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"

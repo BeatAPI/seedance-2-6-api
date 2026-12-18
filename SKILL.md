@@ -1,6 +1,6 @@
 ---
 name: seedance-2-6-api
-description: Seedance 2.6 & Seedance 2.6 Flash API starter skill via BeatAPI — run zero-cost GET /v1/models Day-1 launch probes, compare 45s/70-reference announcement specs against live baselines, and run validated video tasks on seedance-2.5, seedance-2.5-flash, and happywan until official 2.6 API model IDs launch.
+description: Seedance 2.6 & Seedance 2.6 Flash API starter skill via BeatAPI — run zero-cost GET /v1/models Day-1 launch probes, inspect official BytePlus ModelArk specs (4–30s, 720p/1080p/native 4K, 50/20 refs, Video Edit & Extend), and run validated video tasks on live seedance-2.5, seedance-2.5-flash, and happywan baselines until BeatAPI 2.6 routing opens.
 ---
 
 # Seedance 2.6 & Seedance 2.6 Flash API Skill (BeatAPI)
@@ -8,11 +8,14 @@ description: Seedance 2.6 & Seedance 2.6 Flash API starter skill via BeatAPI —
 Use this skill when a developer asks to test, integrate, or prepare for **Seedance 2.6 Flagship** or **Seedance 2.6 Flash** via BeatAPI (`https://api.beatapi.io`) while running live production or benchmark shots on `seedance-2.5`, `seedance-2.5-flash`, or `happywan`.
 
 ## Truthfulness Boundary
-- **Official status**: Seedance 2.6 Flagship and Seedance 2.6 Flash were announced on December 16, 2026 at Volcano Engine FORCE (up to 45s single-generation clips and up to 70 multimodal references). Official API model IDs and pricing remain **pending** until `GET https://api.beatapi.io/v1/models` returns them.
-- **Never fabricate** a `seedance-2.6` or `seedance-2.6-flash` model ID or price before live `/v1/models` confirmation.
-- **Live baselines today**:
-  - `seedance-2.5` & `seedance-2.5-flash`: up to 30s, 30 images + 10 videos + 10 audio files.
-  - `happywan`: up to 45s, 50 images + 10 videos + 10 audio files (up to 1080p).
+- **Official BytePlus ModelArk specs (Dec 18, 2026)**:
+  - **Seedance 2.6 (Flagship)** (`dreamina-seedance-2-6-261215`): **4–30s** (24 fps native audio), **720p / 1080p / native 4K** (no 480p), up to **50 references** (30 img / 10 vid / 10 aud), plus **Video Edit & Video Extend**. BytePlus reference pricing (no video input): ~$0.244/s (720p), ~$0.603/s (1080p), ~$0.972/s (4K).
+  - **Seedance 2.6 Flash (Early Sale)** (`dreamina-seedance-2-6-flash-261215`): **4–30s** (24 fps native audio), **720p / 1080p** (1080p added, no 480p), up to **20 references** (10 img / 5 vid / 5 aud). BytePlus reference pricing (no video input): ~$0.160/s (720p), ~$0.399/s (1080p).
+- **BeatAPI gateway status**: BeatAPI model IDs and BeatAPI retail pricing for Seedance 2.6 & 2.6 Flash remain **Coming soon** until `GET https://api.beatapi.io/v1/models` returns them.
+- **Never fabricate** a BeatAPI `seedance-2.6` or `seedance-2.6-flash` model ID or BeatAPI retail price before live `/v1/models` confirmation.
+- **Spec boundaries & live baselines today**:
+  - `seedance-2.5` & `seedance-2.5-flash`: 4–30s, 480p/720p/1080p/4K (use these for **480p** low-cost drafts), up to 50 references (30 images + 10 videos + 10 audio files).
+  - `happywan`: **4–45s**, up to 1080p, up to **70 references** (50 images + 10 videos + 10 audio files). Note: **4–45s** is also supported on **Kling 4.5 Preview**.
 - **Authoritative links**:
   - Seedance 2.6 page: https://beatapi.io/seedance-2.6-api
   - Seedance 2.5 API reference: https://docs.beatapi.io/api-reference/video-api/seedance-2-5

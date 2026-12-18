@@ -6,6 +6,7 @@
 export interface CreateSeedance26Request {
   model?: string;
   prompt: string;
+  /** 480p is for live seedance-2.5 / happywan baselines; Seedance 2.6 starts at 720p (720p/1080p/4K). */
   resolution?: "480p" | "720p" | "1080p" | "4K";
   aspect_ratio?: "adaptive" | "21:9" | "16:9" | "4:3" | "1:1" | "3:4" | "9:16";
   duration?: number;

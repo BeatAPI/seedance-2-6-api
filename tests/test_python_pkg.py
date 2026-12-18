@@ -37,12 +37,31 @@ def _fake_resp(payload_bytes: bytes, status: int = 200):
 class TestBeatApiSeedance26Package(unittest.TestCase):
     def test_specs_do_not_fabricate_2_6_id_or_pricing(self):
         specs = get_specs()
-        self.assertIsNone(specs["models"]["seedance-2.6"]["api_model_id"])
-        self.assertIsNone(specs["models"]["seedance-2.6-flash"]["api_model_id"])
-        self.assertEqual(specs["models"]["seedance-2.6"]["pricing"], "pending_official_api_release")
+        s26 = specs["models"]["seedance-2.6"]
+        s26f = specs["models"]["seedance-2.6-flash"]
+        self.assertIsNone(s26["api_model_id"])
+        self.assertIsNone(s26f["api_model_id"])
+        self.assertEqual(s26["pricing"], "pending_official_api_release")
+        self.assertEqual(s26f["pricing"], "pending_official_api_release")
+        self.assertEqual(s26["byteplus_model_id"], "dreamina-seedance-2-6-261215")
+        self.assertEqual(s26["duration_seconds"], {"min": 4, "max": 30})
+        self.assertEqual(s26["resolutions"], ["720p", "1080p", "4K"])
+        self.assertFalse(s26["supports_480p"])
+        self.assertEqual(s26["max_references"], 50)
+        self.assertEqual(s26["reference_limits"], {"images": 30, "videos": 10, "audios": 10})
+        self.assertIn("video_edit", s26["features"])
+        self.assertIn("video_extend", s26["features"])
+        self.assertEqual(s26f["byteplus_model_id"], "dreamina-seedance-2-6-flash-261215")
+        self.assertEqual(s26f["duration_seconds"], {"min": 4, "max": 30})
+        self.assertEqual(s26f["resolutions"], ["720p", "1080p"])
+        self.assertFalse(s26f["supports_480p"])
+        self.assertEqual(s26f["max_references"], 20)
+        self.assertEqual(s26f["reference_limits"], {"images": 10, "videos": 5, "audios": 5})
         self.assertEqual(specs["models"]["seedance-2.5"]["api_model_id"], "seedance-2.5")
         self.assertEqual(specs["models"]["seedance-2.5-flash"]["api_model_id"], "seedance-2.5-flash")
         self.assertEqual(specs["models"]["happywan"]["api_model_id"], "happywan")
+        self.assertEqual(specs["models"]["happywan"]["max_duration_seconds"], 45)
+        self.assertEqual(specs["models"]["happywan"]["max_references"], 70)
 
     def test_origin_lock_rejects_arbitrary_base_url_with_zero_requests(self):
         self.assertEqual(get_base_url("https://api.beatapi.io/"), DEFAULT_BASE_URL)
