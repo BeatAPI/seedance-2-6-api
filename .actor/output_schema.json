@@ -1,12 +1,12 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "Seedance 2.6 API Readiness Probe Output",
-  "description": "Structured Day-1 public availability probe and official specification reference for Seedance 2.6 & Seedance 2.6 Flash.",
+  "title": "Seedance 2.6 Live Pricing & Contract Validator Output",
+  "description": "Structured live 10-tier pricing probe, optional 13-field payload validation result, and contract specification reference for Seedance 2.6 & Seedance 2.6 Flash on BeatAPI.",
   "properties": {
     "dataset": {
       "type": "string",
-      "title": "Readiness Probe Dataset",
-      "description": "Dataset containing the structured JSON result of the keyless public model availability probe and spec comparison.",
+      "title": "Live Probe & Validation Dataset",
+      "description": "Dataset containing the structured JSON result of the keyless live pricing check, payload validation, and spec comparison.",
       "template": "{{links.apiDefaultDatasetUrl}}/items"
     }
   }

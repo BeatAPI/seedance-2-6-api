@@ -1,19 +1,25 @@
 {
-  "title": "Seedance 2.6 Launch Status Probe Input",
+  "title": "Seedance 2.6 Live Pricing & Contract Validator Input",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
     "probeLiveCatalog": {
-      "title": "Probe live catalog",
+      "title": "Probe live BeatAPI pricing & catalog",
       "type": "boolean",
-      "description": "Run a read-only keyless HTTP GET check against BeatAPI model endpoints to detect whether Seedance 2.6 or Seedance 2.6 Flash has launched.",
+      "description": "Run a keyless read-only HTTP GET check against api.beatapi.io/v1/pricing to fetch live Seedance 2.6 & 2.6 Flash tiers.",
       "default": true
     },
     "includeOfflineSpecs": {
-      "title": "Include offline specification matrix",
+      "title": "Include full 10-tier specs & contract reference",
       "type": "boolean",
-      "description": "Include the offline comparison of Seedance 2.6 Flagship / 2.6 Flash announced limits against live Seedance 2.5, Seedance 2.5 Flash, and HappyWan baselines.",
+      "description": "Include the 10-tier live USD pricing matrix (20% off launch pricing), exact 13-field contract, and baseline comparison against seedance-2.5 and happywan.",
       "default": true
+    },
+    "validatePayload": {
+      "title": "Optional request payload to validate (JSON)",
+      "type": "object",
+      "editor": "json",
+      "description": "Optional Seedance 2.6 / 2.6 Flash POST /v1/videos/tasks request body to validate offline against the exact 13-field contract (never include API keys)."
     },
     "timeoutMs": {
       "title": "Request timeout (ms)",
