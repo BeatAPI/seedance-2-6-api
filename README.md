@@ -12,7 +12,7 @@
 
 [Plan an 8-second ad on $5 (YouTube, 2:34)](https://www.youtube.com/watch?v=9qq0oqrYEpY) · [Send a cURL request (DEV)](https://dev.to/beatapi_io/seedance-26-flash-api-3-tier-video-pricing-0315-13138s-curl-setup-production-routing-5fh7) · [Budget for 100 clips (Hashnode)](https://vogueai.hashnode.dev/seedance-2-6-flash-api-cost-architecture-running-100-8-second-ads-across-480p-720p-1080p)
 
-**[Seedance 2.6 API (LIVE · 20% Off)](https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [2.6 API Docs](https://docs.beatapi.io/api-reference/video-api/seedance-2-6) · [2.6 Flash Docs](https://beatapi.io/docs/api-reference/video-api/seedance-2-6-flash) · [Live Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [Prompt Gallery](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) · [MCP Server](https://github.com/BeatAPI/seedance-2-6-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-seedance-2-6) · [ComfyUI Nodes](https://github.com/BeatAPI/seedance-2-6-comfyui)**
+**[Seedance 2.6 API (LIVE · 20% Off)](https://beatapi.io/seedance-2.6-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [2.6 API Docs](https://beatapi.io/docs/api-reference/video-api/seedance-2-6) · [2.6 Flash Docs](https://beatapi.io/docs/api-reference/video-api/seedance-2-6-flash) · [Live Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) · [Prompt Gallery](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) · [MCP Server](https://github.com/BeatAPI/seedance-2-6-mcp) · [n8n Node](https://github.com/BeatAPI/n8n-nodes-seedance-2-6) · [ComfyUI Nodes](https://github.com/BeatAPI/seedance-2-6-comfyui)**
 
 > **LIVE now on BeatAPI:** Call **`seedance-2.6`** (Flagship GA: 4–30s, `720p`/`1080p`/`4K`, up to 50 refs, `auto`/`reference`/`edit`/`extend`) and **`seedance-2.6-flash`** (Early Sale: 4–30s, `720p`/`1080p`, up to 20 refs, `auto`/`reference`/`edit`/`extend`).
 
@@ -100,7 +100,7 @@ Exact 13 supported fields for `seedance-2.6` and `seedance-2.6-flash`:
 
 | Model | BeatAPI Model ID | Duration | Resolutions | Reference Limits | Best For |
 | --- | --- | --- | --- | --- | --- |
-| [Seedance 2.6 (Flagship GA)](https://docs.beatapi.io/api-reference/video-api/seedance-2-6) | `seedance-2.6` | 4–30s | `720p` / `1080p` / `4K` (no `480p`) | 50 (30 img / 10 vid / 10 aud) | Native 4K, complex multi-ref, `edit` & `extend` |
+| [Seedance 2.6 (Flagship GA)](https://beatapi.io/docs/api-reference/video-api/seedance-2-6) | `seedance-2.6` | 4–30s | `720p` / `1080p` / `4K` (no `480p`) | 50 (30 img / 10 vid / 10 aud) | Native 4K, complex multi-ref, `edit` & `extend` |
 | [Seedance 2.6 Flash (Early Sale)](https://beatapi.io/docs/api-reference/video-api/seedance-2-6-flash) | `seedance-2.6-flash` | 4–30s | 480p / 720p / 1080p | 20 (10 img / 5 vid / 5 aud) | Faster, lower-cost 2.6 with `edit` & `extend` |
 | [Seedance 2.5 / 2.5 Flash](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | `seedance-2.5`, `seedance-2.5-flash` | 4–30s | `480p` / `720p` / `1080p` / `4K` | 50 (30 img / 10 vid / 10 aud) | `480p` drafts & `draft`/`return_last_frame` fields |
 | [HappyWan](https://beatapi.io/happywan-api?utm_source=github&utm_medium=readme&utm_campaign=seedance-2-6-api) | `happywan` | **4–45s** | `480p`–`1080p` | **70** (50 img / 10 vid / 10 aud) | 45s single takes & 70-reference workloads |

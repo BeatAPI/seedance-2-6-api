@@ -14,8 +14,8 @@ Use this skill when building or running **Seedance 2.6** (`seedance-2.6`) or **S
   - Poll task: `GET https://api.beatapi.io/v1/tasks/{task_id}`
   - Upload local file: `POST https://api.beatapi.io/v1/files` (returns `data.url`)
 - **Authoritative docs & pricing**:
-  - Seedance 2.6 Docs: https://docs.beatapi.io/api-reference/video-api/seedance-2-6
-  - Seedance 2.6 Flash Docs: https://docs.beatapi.io/api-reference/video-api/seedance-2-6-flash
+  - Seedance 2.6 Docs: https://beatapi.io/docs/api-reference/video-api/seedance-2-6
+  - Seedance 2.6 Flash Docs: https://beatapi.io/docs/api-reference/video-api/seedance-2-6-flash
   - Product page: https://beatapi.io/seedance-2.6-api
   - Live pricing: https://beatapi.io/pricing
 - **Exact 13 parameters**: `model`, `prompt`, `aspect_ratio`, `duration`, `resolution`, `generate_audio`, `images`, `reference_images`, `reference_videos`, `reference_audios`, `seed`, `task_type`, `callback_url`.

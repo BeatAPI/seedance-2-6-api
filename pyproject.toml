@@ -33,7 +33,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://beatapi.io/seedance-2.6-api"
-Documentation = "https://docs.beatapi.io/api-reference/video-api/seedance-2-6"
+Documentation = "https://beatapi.io/docs/api-reference/video-api/seedance-2-6"
 Pricing = "https://beatapi.io/pricing"
 Repository = "https://github.com/BeatAPI/seedance-2-6-api"
 Issues = "https://github.com/BeatAPI/seedance-2-6-api/issues"

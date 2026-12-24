@@ -120,11 +120,11 @@ MODEL_SPECS: dict[str, Any] = {
         "480p_drafts": "480p drafts and draft/draft_task_id/output_format/return_last_frame fields belong to Seedance 2.5 / 2.5 Flash; Seedance 2.6 and 2.6 Flash start at 720p.",
     },
     "docs": {
-        "seedance_2_6_docs": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6",
-        "seedance_2_6_flash_docs": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6-flash",
+        "seedance_2_6_docs": "https://beatapi.io/docs/api-reference/video-api/seedance-2-6",
+        "seedance_2_6_flash_docs": "https://beatapi.io/docs/api-reference/video-api/seedance-2-6-flash",
         "seedance_2_6_page": "https://beatapi.io/seedance-2.6-api",
         "pricing_page": "https://beatapi.io/pricing",
-        "seedance_2_5_reference": "https://docs.beatapi.io/api-reference/video-api/seedance-2-5",
+        "seedance_2_5_reference": "https://beatapi.io/docs/api-reference/video-api/seedance-2-5",
         "happywan_page": "https://beatapi.io/happywan-api",
     },
     "models": {
@@ -154,7 +154,7 @@ MODEL_SPECS: dict[str, Any] = {
                 "discount": "20% off official list price",
                 "failed_task_refund": "100%",
             },
-            "docs_url": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6",
+            "docs_url": "https://beatapi.io/docs/api-reference/video-api/seedance-2-6",
         },
         "seedance-2.6-flash": {
             "name": "Seedance 2.6 Flash (Early Sale)",
@@ -180,7 +180,7 @@ MODEL_SPECS: dict[str, Any] = {
                 "discount": "20% off official list price",
                 "failed_task_refund": "100%",
             },
-            "docs_url": "https://docs.beatapi.io/api-reference/video-api/seedance-2-6-flash",
+            "docs_url": "https://beatapi.io/docs/api-reference/video-api/seedance-2-6-flash",
         },
         "seedance-2.5": {
             "name": "Seedance 2.5",
