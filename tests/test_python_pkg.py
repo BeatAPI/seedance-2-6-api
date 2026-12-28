@@ -1,3 +1,7 @@
+# [INPUT]: 本地 SDK 与模拟响应
+# [OUTPUT]: 版本与客户端行为断言
+# [POS]: 离线回归测试
+# [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
 import io
 import json
 import sys
@@ -37,7 +41,7 @@ def _fake_resp(payload_bytes: bytes, status: int = 200):
 
 class TestBeatApiSeedance26Package(unittest.TestCase):
     def test_version_and_live_specs_and_10_tier_pricing(self):
-        self.assertEqual(__version__, "0.1.2")
+        self.assertEqual(__version__, "0.1.3")
         self.assertEqual(DEFAULT_MODEL, "seedance-2.6")
         specs = get_specs()
         self.assertEqual(specs["status"], "live")

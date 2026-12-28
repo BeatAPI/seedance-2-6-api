@@ -1,26 +1,27 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "beatapi-seedance-2-6"
-version = "0.1.2"
-description = "Zero-dependency Python SDK & CLI for LIVE Seedance 2.6 (4-30s, 720p/1080p/4K, 50 refs, edit/extend) & Seedance 2.6 Flash on BeatAPI (20% off launch pricing, 100% failed-task refund), plus seedance-2.5 and happywan baselines."
-readme = "README.md"
+version = "0.1.3"
+description = "Seedance 2.6 API Python client via BeatAPI for AI video generation with one BEATAPI_API_KEY."
+readme = "PYPI_README.md"
 license = "MIT"
 requires-python = ">=3.10"
-authors = [{name = "BeatAPI", email = "eric@beatapi.io"}]
+authors = [{ name = "BeatAPI", email = "eric@beatapi.io" }]
 keywords = [
-  "seedance-2-6",
-  "seedance-2-6-api",
-  "seedance-2-6-flash",
-  "seedance-2-5",
-  "seedance-2-5-flash",
-  "happywan",
-  "video-generation",
-  "beatapi",
-  "ai-agents",
+    "beatapi",
+    "seedance",
+    "seedance-2-6",
+    "seedance-2-6-api",
+    "video-generation",
+    "ai-video-api",
+    "text-to-video",
+    "python-client",
+    "api-wrapper",
 ]
+
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
@@ -33,8 +34,9 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://beatapi.io/seedance-2.6-api"
-Documentation = "https://beatapi.io/docs/api-reference/video-api/seedance-2-6"
 Pricing = "https://beatapi.io/pricing"
+Documentation = "https://beatapi.io/docs/api-reference/video-api/seedance-2-6"
+"Prompt Gallery" = "https://beatapi.io/seedance-2-6-prompts"
 Repository = "https://github.com/BeatAPI/seedance-2-6-api"
 Issues = "https://github.com/BeatAPI/seedance-2-6-api/issues"
 

@@ -1,3 +1,7 @@
+# [INPUT]: 同包客户端实现
+# [OUTPUT]: SDK 公共接口和发行版本
+# [POS]: Python 包入口
+# [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
 """Zero-dependency BeatAPI client and CLI for LIVE Seedance 2.6 & Seedance 2.6 Flash plus video baselines."""
 from .client import (
     ALLOWED_ASPECT_RATIOS,
@@ -48,4 +52,4 @@ __all__ = [
     "validate_video_payload",
     "wait_for_task",
 ]
-__version__ = "0.1.2"
+__version__ = "0.1.3"
