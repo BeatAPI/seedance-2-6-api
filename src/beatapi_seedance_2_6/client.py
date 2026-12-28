@@ -1,3 +1,7 @@
+# [INPUT]: 标准库与 BeatAPI 请求参数
+# [OUTPUT]: 请求构造与响应处理
+# [POS]: beatapi-seedance-2-6 的 HTTP 客户端
+# [PROTOCOL]: 变更时更新此头部，然后检查 AGENTS.md
 """Zero-dependency BeatAPI client for LIVE Seedance 2.6 & Seedance 2.6 Flash plus live video baselines."""
 from __future__ import annotations
 
@@ -254,7 +258,7 @@ def get_specs() -> dict[str, Any]:
 def _headers(api_key: str | None = None, idempotency: bool = False) -> dict[str, str]:
     headers: dict[str, str] = {
         "Accept": "application/json",
-        "User-Agent": "beatapi-seedance-2-6/0.1.2",
+        "User-Agent": "beatapi-seedance-2-6/0.1.3",
     }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
