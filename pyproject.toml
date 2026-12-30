@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "beatapi-seedance-2-6"
 version = "0.1.3"
-description = "Seedance 2.6 API Python client via BeatAPI for AI video generation with one BEATAPI_API_KEY."
+description = "Seedance 2.6 API Python SDK and CLI for Seedance 2.6 and Flash video tasks."
 readme = "PYPI_README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -19,7 +19,8 @@ keywords = [
     "ai-video-api",
     "text-to-video",
     "python-client",
-    "api-wrapper",
+    "image-to-video",
+    "seedance-2-6-flash",
 ]
 
 classifiers = [
@@ -33,6 +34,7 @@ classifiers = [
 ]
 
 [project.urls]
+"Seedance 2.6 Flash API" = "https://beatapi.io/seedance-2.6-flash-api"
 Homepage = "https://beatapi.io/seedance-2.6-api"
 Pricing = "https://beatapi.io/pricing"
 Documentation = "https://beatapi.io/docs/api-reference/video-api/seedance-2-6"
