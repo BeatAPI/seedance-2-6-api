@@ -1,8 +1,8 @@
 # beatapi-seedance-2-6
 
-Python client for the [Seedance 2.6 API](https://beatapi.io/seedance-2.6-api) on BeatAPI. Generate videos programmatically through a clean wrapper powered by your `BEATAPI_API_KEY`.
+Seedance 2.6 is ByteDance's multimodal video generation model for 4–30 second clips with synchronized audio at 720p, 1080p or 4K. Seedance 2.6 accepts up to 50 references, compared with 20 for Flash.
 
-See current request parameters in the [Seedance 2.6 API Documentation](https://beatapi.io/docs/api-reference/video-api/seedance-2-6), explore working prompts in the [Seedance 2.6 Prompt Gallery](https://beatapi.io/seedance-2-6-prompts), and check pay-as-you-go rates on [BeatAPI Pricing](https://beatapi.io/pricing).
+The Python client reads `BEATAPI_API_KEY` to submit and track generation tasks.
 
 ## Installation
 
@@ -36,9 +36,11 @@ An 8-second 720p clip without reference video costs $1.570248 on Seedance 2.6 or
 
 ## Resources
 
+- [Seedance 2.6 Flash API](https://beatapi.io/seedance-2.6-flash-api)
+
 - **Model Page**: [Seedance 2.6 API](https://beatapi.io/seedance-2.6-api)
-- **Pricing**: [BeatAPI Pricing](https://beatapi.io/pricing)
+- **Pricing**: [API pricing](https://beatapi.io/pricing)
 - **API Reference**: [Seedance 2.6 API Documentation](https://beatapi.io/docs/api-reference/video-api/seedance-2-6)
-- **Prompt Examples**: [Seedance 2.6 Prompt Gallery](https://beatapi.io/seedance-2-6-prompts)
-- **Repository**: [BeatAPI/seedance-2-6-api on GitHub](https://github.com/BeatAPI/seedance-2-6-api)
-- **Issues**: [BeatAPI/seedance-2-6-api issues](https://github.com/BeatAPI/seedance-2-6-api/issues)
+- **Prompt Examples**: [Seedance 2.6 video examples and prompts](https://beatapi.io/seedance-2-6-prompts)
+- **Repository**: [seedance-2-6-api on GitHub](https://github.com/BeatAPI/seedance-2-6-api)
+- **Issues**: [seedance-2-6-api issues](https://github.com/BeatAPI/seedance-2-6-api/issues)

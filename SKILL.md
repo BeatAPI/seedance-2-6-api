@@ -1,14 +1,17 @@
 ---
 name: seedance-2-6-api
-description: LIVE Seedance 2.6 (4–30s, 720p/1080p/4K, 50 refs, auto/reference/edit/extend) & Seedance 2.6 Flash (4–30s, 720p/1080p, 20 refs) API SDK and CLI skill via BeatAPI at 20% off official list price with 100% failed-task refund.
+description: Seedance 2.6 API and Flash examples in Python, Node.js, TypeScript and cURL, with a Python SDK and CLI.
 ---
 
-# Seedance 2.6 & Seedance 2.6 Flash API Skill (BeatAPI — LIVE)
+# Seedance 2.6 and Flash API starter kit skill
 
-Use this skill when building or running **Seedance 2.6** (`seedance-2.6`) or **Seedance 2.6 Flash** (`seedance-2.6-flash`) video tasks via BeatAPI (`https://api.beatapi.io`), or comparing them against live `seedance-2.5`, `seedance-2.5-flash`, and `happywan` baselines.
+Seedance 2.6 is ByteDance's multimodal video generation model for 4–30 second clips with synchronized audio at 720p, 1080p or 4K. Seedance 2.6 accepts up to 50 references, compared with 20 for Flash.
 
-## Authoritative Live Contract
-- **Status**: **LIVE on BeatAPI** (`seedance-2.6` Flagship GA + `seedance-2.6-flash` Early Sale)
+[Seedance 2.6 API](https://beatapi.io/seedance-2.6-api) · [Seedance 2.6 Flash API](https://beatapi.io/seedance-2.6-flash-api) · [Seedance 2.6 video examples and prompts](https://beatapi.io/seedance-2-6-prompts) · [API pricing](https://beatapi.io/pricing)
+
+The Python SDK and CLI submit video tasks and poll for results. The starter kit also includes Node.js, TypeScript and cURL examples.
+
+## API contract
 - **Endpoints**:
   - Create task: `POST https://api.beatapi.io/v1/videos/tasks` (returns `201 Created`, `data.id`)
   - Poll task: `GET https://api.beatapi.io/v1/tasks/{task_id}`
@@ -29,7 +32,7 @@ Use this skill when building or running **Seedance 2.6** (`seedance-2.6`) or **S
   - `seedance-2.6` (8s): `720p` `$1.570248` (`720p_v2v` `$1.88496`, `±$0.117504/s`), `1080p` `$3.876984` (`1080p_v2v` `$4.61538`, `±$0.287712/s`), `4K` `$6.2532` (`4K_v2v` `$7.73388`, `±$0.482112/s`).
   - `seedance-2.6-flash` (8s): `720p` `$1.028304` (`720p_v2v` `$1.2474`, `±$0.07776/s`), `1080p` `$2.563812` (`1080p_v2v` `$3.1185`, `±$0.1944/s`).
 
-## CLI & Python SDK (`beatapi-seedance-2-6` v0.1.2)
+## CLI and Python SDK (`beatapi-seedance-2-6`)
 
 ```bash
 pip install -U beatapi-seedance-2-6

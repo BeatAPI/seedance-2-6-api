@@ -2,7 +2,7 @@
   "name": "seedance-2-6-api",
   "version": "0.1.2",
   "private": true,
-  "description": "LIVE Seedance 2.6 (4-30s, 720p/1080p/4K, 50 refs, Video Edit & Extend) & Seedance 2.6 Flash API starter kit on BeatAPI (20% off launch pricing, 100% failed-task refund) with Python, Node.js, TypeScript & cURL starters.",
+  "description": "Seedance 2.6 API and Flash examples in Python, Node.js, TypeScript and cURL, with a Python SDK and CLI.",
   "license": "MIT",
   "scripts": {
     "test": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext typescript/client.ts && node --check node/quickstart.mjs && node --check node/poll.mjs && bash -n curl/examples.sh"
@@ -10,5 +10,11 @@
   "devDependencies": {
     "@types/node": "^22.15.0",
     "typescript": "^5.8.2"
-  }
+  },
+  "keywords": [
+    "seedance-2-6",
+    "seedance-2-6-flash",
+    "image-to-video",
+    "video-api"
+  ]
 }
